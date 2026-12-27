@@ -1,0 +1,3926 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+    <title>NAYVEL — لوحة الإدارة الخاصة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-alabaster: #faf8f4;
+        --bg-silk: #f2ece1;
+        --bg-surface: #ffffff;
+        --bg-noir: #121110;
+        --bg-noir-soft: #1d1b19;
+        --ink-primary: #141312;
+        --ink-secondary: #564f47;
+        --ink-muted: #8a8177;
+        --ink-on-dark: #faf8f4;
+        --ink-on-dark-muted: rgba(250, 248, 244, 0.72);
+        --gold: #c59b57;
+        --gold-deep: #9c7435;
+        --gold-soft: rgba(197, 155, 87, 0.14);
+        --emerald: #136f52;
+        --emerald-soft: rgba(19, 111, 82, 0.11);
+        --terracotta: #b8563a;
+        --terracotta-soft: rgba(184, 86, 58, 0.12);
+        --danger: #b42318;
+        --danger-soft: rgba(180, 35, 24, 0.1);
+        --border: rgba(20, 19, 18, 0.09);
+        --border-strong: rgba(20, 19, 18, 0.18);
+        --shadow-sm: 0 4px 16px rgba(18, 17, 16, 0.05);
+        --shadow-md: 0 14px 36px rgba(18, 17, 16, 0.1);
+        --shadow-lg: 0 28px 64px rgba(18, 17, 16, 0.2);
+        --radius-sm: 8px;
+        --radius-md: 14px;
+        --radius-lg: 22px;
+        --radius-pill: 999px;
+        --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
+        --font-editorial-ar: "Amiri", Georgia, serif;
+        --font-editorial-latin: "Cormorant Garamond", Georgia, serif;
+        --font-latin: "Plus Jakarta Sans", system-ui, sans-serif;
+        --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+        --ease-snap: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --container-max: 1280px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+        font-size: 16px;
+        background: var(--bg-alabaster);
+        color: var(--ink-primary);
+      }
+      body {
+        font-family: var(--font-sans);
+        background: var(--bg-alabaster);
+        color: var(--ink-primary);
+        line-height: 1.65;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font-family: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        border: none;
+        background: none;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        border: 0;
+      }
+
+      .container {
+        width: min(100% - 2rem, var(--container-max));
+        margin-inline: auto;
+      }
+
+      /* ================= LUXURY CURTAIN REVEAL ================= */
+      .nayvel-curtain {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: radial-gradient(circle at 50% 42%, #24201c 0%, #121110 72%);
+        color: #faf8f4;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition:
+          transform 0.9s var(--ease-luxury),
+          opacity 0.6s ease;
+      }
+      .nayvel-curtain.is-leaving {
+        transform: translateY(-102%);
+        opacity: 0.96;
+        pointer-events: none;
+      }
+      .nayvel-curtain.is-gone {
+        display: none;
+      }
+      .curtain-inner {
+        text-align: center;
+        padding: 2rem;
+      }
+      .curtain-eyebrow {
+        font-family: var(--font-latin);
+        font-size: 0.72rem;
+        letter-spacing: 0.34em;
+        color: var(--gold);
+        opacity: 0;
+        transform: translateY(10px);
+        animation: fadeUp 0.55s var(--ease-luxury) 0.08s forwards;
+      }
+      .curtain-logo {
+        font-family: var(--font-editorial-latin);
+        font-size: clamp(3.1rem, 8vw, 5.6rem);
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        margin: 0.35rem 0 0.6rem;
+        line-height: 1;
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+        animation: fadeUp 0.7s var(--ease-luxury) 0.18s forwards;
+      }
+      .curtain-rule {
+        width: 0;
+        height: 1px;
+        margin: 0.85rem auto;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--gold),
+          transparent
+        );
+        animation: drawRule 0.7s var(--ease-luxury) 0.35s forwards;
+      }
+      .curtain-sub {
+        font-family: var(--font-editorial-ar);
+        font-size: 1.25rem;
+        color: rgba(250, 248, 244, 0.86);
+        opacity: 0;
+        animation: fadeUp 0.6s var(--ease-luxury) 0.45s forwards;
+      }
+      .curtain-skip {
+        margin-top: 1.4rem;
+        font-size: 0.74rem;
+        color: rgba(250, 248, 244, 0.5);
+      }
+
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      @keyframes drawRule {
+        to {
+          width: min(220px, 60vw);
+        }
+      }
+      @keyframes cardEnter {
+        from {
+          opacity: 0;
+          transform: translateY(18px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ================= SCROLL PROGRESS ================= */
+      .scroll-progress-bar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 2.5px;
+        width: 0%;
+        z-index: 1200;
+        background: linear-gradient(
+          90deg,
+          var(--gold-deep),
+          var(--gold),
+          #e7c88d
+        );
+        transition: width 0.08s linear;
+      }
+
+      /* ================= ANNOUNCEMENT BAR ================= */
+      .announcement-bar {
+        background: var(--bg-noir);
+        color: var(--ink-on-dark);
+        font-size: 0.8rem;
+        padding: 0.52rem 0;
+        border-bottom: 1px solid rgba(197, 155, 87, 0.22);
+      }
+      .announcement-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.65rem 1rem;
+        text-align: center;
+      }
+      .promo-pill {
+        font-family: var(--font-latin);
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        padding: 0.2rem 0.6rem;
+        border-radius: var(--radius-pill);
+        background: rgba(197, 155, 87, 0.18);
+        color: #e9c98a;
+        border: 1px solid rgba(197, 155, 87, 0.35);
+      }
+      .promo-code-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.16rem 0.65rem;
+        border-radius: var(--radius-pill);
+        background: rgba(255, 255, 255, 0.09);
+        color: #fff;
+        font-size: 0.76rem;
+        border: 1px dashed rgba(233, 201, 138, 0.5);
+        transition:
+          background 0.25s ease,
+          transform 0.25s var(--ease-snap);
+      }
+      .promo-code-chip:hover {
+        background: rgba(197, 155, 87, 0.28);
+        transform: translateY(-1px);
+      }
+      .promo-code-chip strong {
+        font-family: var(--font-latin);
+        color: #f1d39a;
+        letter-spacing: 0.06em;
+      }
+
+      /* ================= STICKY HEADER ================= */
+      .site-header {
+        position: sticky;
+        top: 0;
+        z-index: 900;
+        background: rgba(250, 248, 244, 0.88);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-bottom: 1px solid var(--border);
+        transition:
+          box-shadow 0.35s ease,
+          background 0.35s ease;
+      }
+      .site-header.is-scrolled {
+        background: rgba(250, 248, 244, 0.97);
+        box-shadow: 0 10px 30px rgba(18, 17, 16, 0.07);
+      }
+      .header-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        min-height: 72px;
+      }
+      .brand-logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        flex-shrink: 0;
+      }
+      .brand-mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: var(--bg-noir);
+        color: #f0d295;
+        display: grid;
+        place-items: center;
+        font-family: var(--font-editorial-latin);
+        font-size: 1.55rem;
+        font-weight: 700;
+        box-shadow: 0 6px 16px rgba(18, 17, 16, 0.16);
+        transition: transform 0.35s var(--ease-luxury);
+      }
+      .brand-logo:hover .brand-mark {
+        transform: rotate(-4deg) scale(1.04);
+      }
+      .brand-text {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.1;
+      }
+      .brand-name {
+        font-family: var(--font-editorial-latin);
+        font-size: 1.48rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        color: var(--ink-primary);
+      }
+      .brand-sub {
+        font-size: 0.68rem;
+        color: var(--ink-muted);
+        font-weight: 600;
+      }
+
+      .main-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .nav-link {
+        position: relative;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        border-radius: var(--radius-pill);
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        transition: color 0.25s ease;
+      }
+      .nav-link::after {
+        content: "";
+        position: absolute;
+        bottom: 4px;
+        right: 0.85rem;
+        left: 0.85rem;
+        height: 1.5px;
+        background: var(--gold-deep);
+        transform: scaleX(0);
+        transform-origin: center;
+        transition: transform 0.3s var(--ease-luxury);
+      }
+      .nav-link:hover,
+      .nav-link.is-active {
+        color: var(--ink-primary);
+      }
+      .nav-link.is-active::after,
+      .nav-link:hover::after {
+        transform: scaleX(1);
+      }
+      .nav-soon-pill {
+        font-size: 0.64rem;
+        font-weight: 700;
+        padding: 0.1rem 0.42rem;
+        border-radius: var(--radius-pill);
+        background: var(--gold-soft);
+        color: var(--gold-deep);
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+      }
+      .icon-btn {
+        position: relative;
+        min-width: 40px;
+        height: 40px;
+        padding: 0 0.65rem;
+        border-radius: var(--radius-pill);
+        background: rgba(20, 19, 18, 0.045);
+        color: var(--ink-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        transition:
+          background 0.25s ease,
+          transform 0.25s var(--ease-snap),
+          color 0.25s ease;
+      }
+      .icon-btn:hover {
+        background: var(--bg-noir);
+        color: #fff;
+        transform: translateY(-1px);
+      }
+      .icon-btn--search {
+        padding: 0 0.9rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .count-badge {
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 5px;
+        border-radius: var(--radius-pill);
+        background: var(--gold-deep);
+        color: #fff;
+        font-family: var(--font-latin);
+        font-size: 0.68rem;
+        font-weight: 700;
+        display: grid;
+        place-items: center;
+        border: 2px solid var(--bg-alabaster);
+        transition: transform 0.3s var(--ease-snap);
+      }
+      .count-badge.bump {
+        transform: scale(1.35);
+      }
+      .mobile-menu-btn {
+        display: none;
+      }
+
+      /* ================= BUTTONS ================= */
+      .btn {
+        position: relative;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.82rem 1.55rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.92rem;
+        font-weight: 700;
+        transition:
+          transform 0.3s var(--ease-luxury),
+          box-shadow 0.3s ease,
+          background 0.25s ease,
+          border-color 0.25s ease;
+        white-space: nowrap;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn-primary {
+        background: var(--bg-noir);
+        color: #fff;
+        box-shadow: 0 10px 24px rgba(18, 17, 16, 0.18);
+      }
+      .btn-primary:hover {
+        background: #262320;
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(18, 17, 16, 0.24);
+      }
+      .btn-gold {
+        background: linear-gradient(135deg, #c9a15d, #a57b37);
+        color: #fff;
+        box-shadow: 0 10px 26px rgba(165, 123, 55, 0.3);
+      }
+      .btn-gold:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 16px 32px rgba(165, 123, 55, 0.4);
+      }
+      .btn-outline {
+        background: transparent;
+        color: var(--ink-primary);
+        border: 1.5px solid var(--border-strong);
+      }
+      .btn-outline:hover {
+        background: var(--bg-noir);
+        color: #fff;
+        border-color: var(--bg-noir);
+      }
+      .btn-glass {
+        background: rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(12px);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+      }
+      .btn-glass:hover {
+        background: rgba(255, 255, 255, 0.24);
+        transform: translateY(-2px);
+      }
+      .btn-emerald {
+        background: var(--emerald);
+        color: #fff;
+      }
+      .btn-emerald:hover {
+        background: #0f5a42;
+        transform: translateY(-1px);
+      }
+      .btn-danger {
+        background: var(--danger);
+        color: #fff;
+      }
+      .btn-sm {
+        padding: 0.48rem 0.95rem;
+        font-size: 0.82rem;
+      }
+      .btn-sheen::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: -120%;
+        width: 65%;
+        height: 100%;
+        background: linear-gradient(
+          120deg,
+          transparent,
+          rgba(255, 255, 255, 0.3),
+          transparent
+        );
+        transform: skewX(-24deg);
+        transition: right 0.7s var(--ease-luxury);
+      }
+      .btn-sheen:hover::before {
+        right: 130%;
+      }
+
+      /* ================= VIEW TRANSITION ================= */
+      #appView {
+        min-height: 70vh;
+        animation: viewFadeIn 0.45s var(--ease-luxury);
+      }
+      @keyframes viewFadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ================= HERO SECTION ================= */
+      .hero-section {
+        position: relative;
+        min-height: clamp(500px, 76vh, 720px);
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+        background: var(--bg-noir);
+        color: #fff;
+      }
+      .hero-bg-wrap {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+      }
+      .hero-bg-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 22%;
+        animation: heroZoom 14s ease-out forwards;
+      }
+      @keyframes heroZoom {
+        from {
+          transform: scale(1.08);
+        }
+        to {
+          transform: scale(1.01);
+        }
+      }
+      .hero-scrim {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(
+            90deg,
+            rgba(18, 17, 16, 0.16) 0%,
+            rgba(18, 17, 16, 0.56) 55%,
+            rgba(18, 17, 16, 0.86) 100%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(18, 17, 16, 0.1) 0%,
+            rgba(18, 17, 16, 0.72) 100%
+          );
+      }
+      .hero-content {
+        position: relative;
+        z-index: 2;
+        padding: clamp(3rem, 7vh, 5.5rem) 0 clamp(2.8rem, 6vh, 4.5rem);
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: 2rem;
+        align-items: end;
+      }
+      .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-family: var(--font-latin);
+        font-size: 0.74rem;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #ebd09b;
+        margin-bottom: 1rem;
+      }
+      .hero-eyebrow::before {
+        content: "";
+        width: 34px;
+        height: 1px;
+        background: #ebd09b;
+      }
+      .hero-title {
+        font-family: var(--font-editorial-ar);
+        font-size: clamp(2.4rem, 5.2vw, 4.35rem);
+        line-height: 1.16;
+        font-weight: 700;
+        margin-bottom: 1rem;
+        max-width: 15ch;
+      }
+      .hero-desc {
+        font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+        color: rgba(250, 248, 244, 0.88);
+        max-width: 48ch;
+        margin-bottom: 1.8rem;
+        line-height: 1.85;
+      }
+      .hero-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.85rem;
+      }
+      .hero-atelier-card {
+        justify-self: end;
+        background: rgba(18, 17, 16, 0.58);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(235, 208, 155, 0.28);
+        border-radius: var(--radius-lg);
+        padding: 1.35rem 1.5rem;
+        width: min(100%, 345px);
+      }
+      .hero-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0.75rem;
+        text-align: center;
+        margin-top: 0.9rem;
+        padding-top: 0.9rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+      }
+      .hero-metric strong {
+        display: block;
+        font-family: var(--font-latin);
+        font-size: 1.15rem;
+        color: #f0d295;
+      }
+      .hero-metric span {
+        font-size: 0.7rem;
+        color: rgba(250, 248, 244, 0.78);
+      }
+
+      /* ================= MARQUEE ================= */
+      .luxury-marquee {
+        background: var(--bg-silk);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+        overflow: hidden;
+        padding: 0.85rem 0;
+      }
+      .marquee-track {
+        display: flex;
+        gap: 2.5rem;
+        width: max-content;
+        animation: marqueeScroll 32s linear infinite;
+      }
+      .luxury-marquee:hover .marquee-track {
+        animation-play-state: paused;
+      }
+      .marquee-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        white-space: nowrap;
+      }
+      .marquee-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+      @keyframes marqueeScroll {
+        0% {
+          transform: translateX(0);
+        }
+        100% {
+          transform: translateX(50%);
+        }
+      }
+
+      /* ================= CATEGORY STRIP & LOOKBOOK ================= */
+      .category-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        gap: 1rem;
+      }
+      .cat-tile {
+        position: relative;
+        aspect-ratio: 4 / 5;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        background: var(--bg-noir);
+        color: #fff;
+        display: flex;
+        align-items: flex-end;
+        padding: 1.1rem;
+        transition:
+          transform 0.45s var(--ease-luxury),
+          box-shadow 0.45s ease;
+      }
+      .cat-tile:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-md);
+      }
+      .cat-tile img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.75s var(--ease-luxury);
+      }
+      .cat-tile:hover img {
+        transform: scale(1.08);
+      }
+      .cat-tile::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 40%,
+          rgba(18, 17, 16, 0.84) 100%
+        );
+      }
+      .cat-tile-text {
+        position: relative;
+        z-index: 2;
+      }
+      .cat-tile-text strong {
+        display: block;
+        font-size: 1rem;
+      }
+      .cat-tile-text span {
+        font-size: 0.75rem;
+        color: #f0d295;
+      }
+
+      /* ================= SECTIONS & HEADINGS ================= */
+      .section {
+        padding: clamp(2.6rem, 5.5vw, 4.4rem) 0;
+      }
+      .section-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.8rem;
+      }
+      .section-eyebrow {
+        font-family: var(--font-latin);
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--gold-deep);
+        margin-bottom: 0.35rem;
+        display: block;
+      }
+      .section-title {
+        font-family: var(--font-editorial-ar);
+        font-size: clamp(1.8rem, 3.2vw, 2.7rem);
+        line-height: 1.2;
+        font-weight: 700;
+      }
+      .section-sub {
+        color: var(--ink-secondary);
+        font-size: 0.93rem;
+        margin-top: 0.3rem;
+      }
+
+      /* ================= COLOR EXPLORER ================= */
+      .color-explorer-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+        margin-bottom: 1.8rem;
+      }
+      .color-chip-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.48rem 0.98rem;
+        border-radius: var(--radius-pill);
+        background: var(--bg-surface);
+        border: 1.5px solid var(--border);
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink-secondary);
+        transition: all 0.28s var(--ease-luxury);
+      }
+      .color-chip-btn:hover {
+        border-color: var(--gold);
+        transform: translateY(-2px);
+      }
+      .color-chip-btn.is-active {
+        background: var(--bg-noir);
+        color: #fff;
+        border-color: var(--bg-noir);
+        box-shadow: var(--shadow-sm);
+      }
+      .color-dot {
+        width: 15px;
+        height: 15px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(0, 0, 0, 0.18);
+        flex-shrink: 0;
+      }
+
+      /* ================= PRODUCT GRID & LUXURY CARDS ================= */
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+        gap: 1.6rem;
+      }
+      .product-card {
+        background: var(--bg-surface);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        animation: cardEnter 0.55s var(--ease-luxury) both;
+        transition:
+          transform 0.42s var(--ease-luxury),
+          box-shadow 0.42s var(--ease-luxury),
+          border-color 0.3s ease;
+      }
+      .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-md);
+        border-color: rgba(197, 155, 87, 0.45);
+      }
+      .card-media {
+        position: relative;
+        aspect-ratio: 3 / 4;
+        background: var(--bg-silk);
+        overflow: hidden;
+        cursor: pointer;
+      }
+      .card-media img.img-primary,
+      .card-media img.img-hover {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition:
+          transform 0.75s var(--ease-luxury),
+          opacity 0.55s var(--ease-luxury);
+      }
+      .card-media img.img-hover {
+        opacity: 0;
+      }
+      .product-card:hover .card-media img.img-primary {
+        transform: scale(1.06);
+      }
+      .product-card:hover .card-media img.img-hover {
+        opacity: 1;
+        transform: scale(1.04);
+      }
+
+      .card-badges {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        z-index: 2;
+        pointer-events: none;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        padding: 0.24rem 0.65rem;
+        border-radius: var(--radius-pill);
+        font-size: 0.72rem;
+        font-weight: 700;
+        width: fit-content;
+      }
+      .badge-dark {
+        background: rgba(18, 17, 16, 0.86);
+        color: #fff;
+        backdrop-filter: blur(8px);
+      }
+      .badge-gold {
+        background: linear-gradient(135deg, #d3aa63, #a67c37);
+        color: #fff;
+      }
+      .badge-sale {
+        background: var(--terracotta);
+        color: #fff;
+        font-family: var(--font-latin);
+      }
+      .badge-emerald {
+        background: var(--emerald-soft);
+        color: var(--emerald);
+      }
+      .badge-danger {
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+
+      .card-top-actions {
+        position: absolute;
+        top: 0.75rem;
+        left: 0.75rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        z-index: 3;
+      }
+      .card-circle-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        color: var(--ink-primary);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        transition:
+          transform 0.28s var(--ease-snap),
+          background 0.25s ease,
+          color 0.25s ease;
+      }
+      .card-circle-btn:hover {
+        background: var(--bg-noir);
+        color: #fff;
+        transform: scale(1.08);
+      }
+      .card-circle-btn.is-wished {
+        background: var(--terracotta);
+        color: #fff;
+      }
+
+      .card-quick-sizes {
+        position: absolute;
+        inset-inline: 0.65rem;
+        bottom: 0.65rem;
+        background: rgba(250, 248, 244, 0.95);
+        backdrop-filter: blur(12px);
+        border-radius: 12px;
+        padding: 0.55rem 0.65rem;
+        transform: translateY(120%);
+        opacity: 0;
+        transition:
+          transform 0.36s var(--ease-luxury),
+          opacity 0.28s ease;
+        z-index: 3;
+        border: 1px solid rgba(20, 19, 18, 0.08);
+      }
+      .product-card:hover .card-quick-sizes,
+      .product-card:focus-within .card-quick-sizes {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .quick-sizes-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+        margin-bottom: 0.35rem;
+        display: flex;
+        justify-content: space-between;
+      }
+      .quick-sizes-row {
+        display: flex;
+        gap: 0.3rem;
+        flex-wrap: wrap;
+      }
+      .q-size-btn {
+        flex: 1;
+        min-width: 32px;
+        height: 28px;
+        border-radius: 7px;
+        background: #fff;
+        border: 1px solid var(--border-strong);
+        font-family: var(--font-latin);
+        font-size: 0.72rem;
+        font-weight: 700;
+        transition: all 0.2s ease;
+      }
+      .q-size-btn:hover {
+        background: var(--bg-noir);
+        color: #fff;
+        border-color: var(--bg-noir);
+      }
+
+      .card-body {
+        padding: 1rem 1.1rem 1.15rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        flex: 1;
+      }
+      .card-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.75rem;
+        color: var(--ink-muted);
+      }
+      .card-title {
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.4;
+        color: var(--ink-primary);
+        transition: color 0.2s ease;
+      }
+      .card-title:hover {
+        color: var(--gold-deep);
+      }
+      .card-swatches {
+        display: flex;
+        align-items: center;
+        gap: 0.42rem;
+        margin: 0.15rem 0;
+      }
+      .swatch-dot-btn {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        box-shadow: 0 0 0 1px rgba(20, 19, 18, 0.25);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .swatch-dot-btn.is-active,
+      .swatch-dot-btn:hover {
+        transform: scale(1.18);
+        box-shadow: 0 0 0 2px var(--bg-noir);
+      }
+      .card-price-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-top: auto;
+        padding-top: 0.5rem;
+        border-top: 1px solid var(--border);
+      }
+      .price-current {
+        font-size: 1.08rem;
+        font-weight: 800;
+        color: var(--ink-primary);
+      }
+      .price-old {
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+        text-decoration: line-through;
+        margin-right: 0.4rem;
+      }
+      .valu-mini {
+        font-size: 0.7rem;
+        color: var(--emerald);
+        font-weight: 600;
+      }
+
+      /* ================= TRUST GRID ================= */
+      .trust-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1.1rem;
+      }
+      .trust-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.35rem;
+        transition:
+          transform 0.35s var(--ease-luxury),
+          border-color 0.3s ease;
+      }
+      .trust-card:hover {
+        transform: translateY(-4px);
+        border-color: var(--gold);
+      }
+      .trust-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--bg-silk);
+        display: grid;
+        place-items: center;
+        font-size: 1.3rem;
+        margin-bottom: 0.85rem;
+      }
+      .trust-card h3 {
+        font-size: 0.98rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+      .trust-card p {
+        font-size: 0.84rem;
+        color: var(--ink-secondary);
+      }
+
+      /* ================= PRODUCT DETAIL PAGE ================= */
+      .pdp-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+        gap: 2.5rem;
+        align-items: start;
+      }
+      .pdp-gallery {
+        position: sticky;
+        top: 94px;
+        display: grid;
+        gap: 0.85rem;
+      }
+      .pdp-main-img-wrap {
+        aspect-ratio: 3 / 4;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        background: var(--bg-silk);
+        border: 1px solid var(--border);
+        position: relative;
+        cursor: zoom-in;
+      }
+      .pdp-main-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.55s var(--ease-luxury);
+      }
+      .pdp-main-img-wrap:hover img {
+        transform: scale(1.05);
+      }
+      .pdp-thumbs {
+        display: flex;
+        gap: 0.65rem;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .pdp-thumb {
+        width: 72px;
+        height: 92px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 2px solid transparent;
+        opacity: 0.65;
+        flex-shrink: 0;
+        transition: all 0.25s ease;
+      }
+      .pdp-thumb.is-active,
+      .pdp-thumb:hover {
+        border-color: var(--bg-noir);
+        opacity: 1;
+      }
+      .pdp-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .pdp-info {
+        display: flex;
+        flex-direction: column;
+        gap: 1.15rem;
+      }
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-size: 0.82rem;
+        color: var(--ink-muted);
+        flex-wrap: wrap;
+      }
+      .breadcrumb a:hover {
+        color: var(--gold-deep);
+      }
+      .pdp-title {
+        font-family: var(--font-editorial-ar);
+        font-size: clamp(1.8rem, 3vw, 2.5rem);
+        line-height: 1.2;
+      }
+      .pdp-price-box {
+        display: flex;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        padding: 1rem 1.2rem;
+        background: var(--bg-silk);
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+      }
+      .size-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
+      }
+      .size-pill-btn {
+        min-width: 54px;
+        height: 44px;
+        padding: 0 0.9rem;
+        border-radius: 10px;
+        border: 1.5px solid var(--border-strong);
+        background: var(--bg-surface);
+        font-family: var(--font-latin);
+        font-weight: 700;
+        font-size: 0.86rem;
+        transition: all 0.22s ease;
+      }
+      .size-pill-btn:hover:not(:disabled) {
+        border-color: var(--bg-noir);
+      }
+      .size-pill-btn.is-active {
+        background: var(--bg-noir);
+        color: #fff;
+        border-color: var(--bg-noir);
+      }
+      .size-pill-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+        text-decoration: line-through;
+      }
+
+      .fit-scale-box {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.15rem;
+      }
+      .fit-track {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.35rem;
+        margin: 0.65rem 0 0.4rem;
+      }
+      .fit-seg {
+        height: 7px;
+        border-radius: 99px;
+        background: var(--bg-silk);
+      }
+      .fit-seg.is-active {
+        background: var(--gold-deep);
+      }
+      .fit-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.73rem;
+        color: var(--ink-muted);
+      }
+
+      .pdp-accordion details {
+        border-bottom: 1px solid var(--border);
+        padding: 0.8rem 0;
+      }
+      .pdp-accordion summary {
+        font-weight: 700;
+        font-size: 0.92rem;
+        cursor: pointer;
+        list-style: none;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .pdp-accordion summary::after {
+        content: "+";
+        font-size: 1.1rem;
+        color: var(--gold-deep);
+      }
+      .pdp-accordion details[open] summary::after {
+        content: "−";
+      }
+      .pdp-accordion details p {
+        font-size: 0.86rem;
+        color: var(--ink-secondary);
+        margin-top: 0.55rem;
+        line-height: 1.8;
+      }
+
+      /* ================= CHECKOUT & PAYMENTS ================= */
+      .checkout-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+        gap: 2rem;
+        align-items: start;
+      }
+      .panel-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 1.55rem;
+        box-shadow: var(--shadow-sm);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 0.38rem;
+      }
+      .form-group.full {
+        grid-column: 1 / -1;
+      }
+      .field-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--ink-primary);
+      }
+      .field-input,
+      .field-select,
+      .field-textarea {
+        width: 100%;
+        min-height: 44px;
+        padding: 0.62rem 0.9rem;
+        border-radius: 10px;
+        border: 1.5px solid var(--border-strong);
+        background: var(--bg-alabaster);
+        font-size: 0.9rem;
+        transition:
+          border-color 0.22s ease,
+          background 0.22s ease,
+          box-shadow 0.22s ease;
+      }
+      .field-textarea {
+        min-height: 86px;
+        resize: vertical;
+      }
+      .field-input:focus,
+      .field-select:focus,
+      .field-textarea:focus {
+        outline: none;
+        border-color: var(--gold-deep);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(197, 155, 87, 0.18);
+      }
+
+      .payment-methods-grid {
+        display: grid;
+        gap: 0.75rem;
+        margin-top: 0.6rem;
+      }
+      .pay-method-card {
+        border: 1.5px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        padding: 1rem 1.15rem;
+        background: var(--bg-alabaster);
+        cursor: pointer;
+        transition: all 0.25s var(--ease-luxury);
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+      }
+      .pay-method-card:hover {
+        border-color: var(--gold);
+        background: #fff;
+      }
+      .pay-method-card.is-selected {
+        border-color: var(--bg-noir);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(18, 17, 16, 0.08);
+      }
+      .pay-method-card.is-disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .pay-method-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+      }
+      .pay-method-title {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        font-weight: 700;
+        font-size: 0.94rem;
+      }
+      .pay-method-sub {
+        font-size: 0.8rem;
+        color: var(--ink-secondary);
+      }
+      .pay-extra-fields {
+        margin-top: 0.45rem;
+        padding-top: 0.75rem;
+        border-top: 1px dashed var(--border-strong);
+        display: grid;
+        gap: 0.65rem;
+      }
+
+      /* ================= DRAWERS & MODALS ================= */
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        background: rgba(18, 17, 16, 0.56);
+        backdrop-filter: blur(5px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      .backdrop.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .drawer-panel {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(100vw, 430px);
+        z-index: 1050;
+        background: var(--bg-surface);
+        display: flex;
+        flex-direction: column;
+        transform: translateX(-104%);
+        transition: transform 0.44s var(--ease-luxury);
+        box-shadow: var(--shadow-lg);
+      }
+      .drawer-panel.is-open {
+        transform: translateX(0);
+      }
+      .drawer-header {
+        padding: 1.15rem 1.3rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .drawer-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+      }
+      .drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.2rem 1.3rem;
+      }
+      .drawer-footer {
+        padding: 1.15rem 1.3rem;
+        border-top: 1px solid var(--border);
+        background: var(--bg-alabaster);
+      }
+
+      .shipping-progress-box {
+        background: var(--bg-silk);
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        margin-bottom: 1.1rem;
+      }
+      .shipping-progress-text {
+        font-size: 0.82rem;
+        font-weight: 700;
+        margin-bottom: 0.45rem;
+      }
+      .shipping-progress-track {
+        height: 7px;
+        border-radius: 99px;
+        background: rgba(20, 19, 18, 0.1);
+        overflow: hidden;
+      }
+      .shipping-progress-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, var(--gold-deep), var(--emerald));
+        transition: width 0.45s var(--ease-luxury);
+      }
+
+      .cart-item {
+        display: grid;
+        grid-template-columns: 74px minmax(0, 1fr);
+        gap: 0.85rem;
+        padding: 0.85rem 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .cart-item img {
+        width: 74px;
+        height: 96px;
+        object-fit: cover;
+        border-radius: 10px;
+        background: var(--bg-silk);
+      }
+      .qty-stepper {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .qty-stepper button {
+        width: 28px;
+        height: 28px;
+        font-weight: 700;
+      }
+      .qty-stepper button:hover {
+        background: var(--bg-silk);
+      }
+      .qty-stepper span {
+        min-width: 28px;
+        text-align: center;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 1100;
+        background: rgba(18, 17, 16, 0.64);
+        backdrop-filter: blur(6px);
+        display: grid;
+        place-items: center;
+        padding: 1rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+      .modal-overlay.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal-card {
+        position: relative;
+        background: var(--bg-surface);
+        border-radius: var(--radius-lg);
+        width: min(100%, 760px);
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 1.6rem;
+        box-shadow: var(--shadow-lg);
+        transform: translateY(18px) scale(0.97);
+        transition: transform 0.38s var(--ease-luxury);
+      }
+      .modal-overlay.is-open .modal-card {
+        transform: translateY(0) scale(1);
+      }
+      .modal-close {
+        position: absolute;
+        top: 1rem;
+        left: 1rem;
+        z-index: 4;
+      }
+
+      /* ================= TOAST ================= */
+      .toast-container {
+        position: fixed;
+        bottom: 1.4rem;
+        right: 1.4rem;
+        z-index: 1300;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        max-width: min(92vw, 370px);
+      }
+      .toast {
+        background: var(--bg-noir);
+        color: #fff;
+        padding: 0.85rem 1.15rem;
+        border-radius: 14px;
+        font-size: 0.86rem;
+        font-weight: 600;
+        box-shadow: var(--shadow-md);
+        border-right: 4px solid var(--gold);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        animation: toastIn 0.36s var(--ease-luxury);
+      }
+      .toast.is-success {
+        border-right-color: #2bc48a;
+      }
+      .toast.is-error {
+        border-right-color: #f05252;
+      }
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.96);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      /* ================= FOOTER ================= */
+      .site-footer {
+        background: var(--bg-noir);
+        color: var(--ink-on-dark);
+        padding: 3.6rem 0 1.8rem;
+        margin-top: 3rem;
+      }
+      .footer-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr 1fr 1.1fr;
+        gap: 2rem;
+        margin-bottom: 2.2rem;
+      }
+      .footer-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: #f0d295;
+        margin-bottom: 0.95rem;
+      }
+      .footer-links {
+        list-style: none;
+        display: grid;
+        gap: 0.5rem;
+        font-size: 0.86rem;
+        color: var(--ink-on-dark-muted);
+      }
+      .footer-links a:hover,
+      .footer-links button:hover {
+        color: #fff;
+      }
+      .payment-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.42rem;
+      }
+      .pay-pill {
+        font-size: 0.72rem;
+        font-weight: 600;
+        padding: 0.28rem 0.62rem;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(250, 248, 244, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .footer-bottom {
+        padding-top: 1.3rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        font-size: 0.8rem;
+        color: var(--ink-on-dark-muted);
+      }
+
+      /* ================= MOBILE BOTTOM NAV ================= */
+      .mobile-bottom-nav {
+        display: none;
+        position: fixed;
+        bottom: 0;
+        inset-inline: 0;
+        z-index: 880;
+        background: rgba(250, 248, 244, 0.96);
+        backdrop-filter: blur(14px);
+        border-top: 1px solid var(--border);
+        padding: 0.45rem 0.4rem calc(0.45rem + env(safe-area-inset-bottom));
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .mbn-item {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.16rem;
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--ink-secondary);
+      }
+      .mbn-badge {
+        position: absolute;
+        top: -2px;
+        left: 50%;
+        transform: translateX(-14px);
+        min-width: 17px;
+        height: 17px;
+        border-radius: 99px;
+        background: var(--gold-deep);
+        color: #fff;
+        font-size: 0.64rem;
+        display: grid;
+        place-items: center;
+      }
+
+      /* ================= TRACKING TIMELINE ================= */
+      .timeline {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.75rem;
+        margin: 1.5rem 0;
+      }
+      .tl-step {
+        padding: 1rem;
+        border-radius: 14px;
+        background: var(--bg-alabaster);
+        border: 1.5px solid var(--border);
+        text-align: center;
+      }
+      .tl-step.is-done {
+        background: var(--emerald-soft);
+        border-color: var(--emerald);
+        color: var(--emerald);
+      }
+
+      @media (max-width: 980px) {
+        .main-nav {
+          position: fixed;
+          top: 72px;
+          right: 0;
+          left: 0;
+          background: var(--bg-alabaster);
+          border-bottom: 1px solid var(--border);
+          flex-direction: column;
+          align-items: stretch;
+          padding: 1rem;
+          gap: 0.4rem;
+          transform: translateY(-120%);
+          opacity: 0;
+          pointer-events: none;
+          transition: all 0.35s var(--ease-luxury);
+          box-shadow: var(--shadow-md);
+        }
+        .main-nav.is-open {
+          transform: translateY(0);
+          opacity: 1;
+          pointer-events: auto;
+        }
+        .mobile-menu-btn {
+          display: inline-flex;
+        }
+        .search-hint-text {
+          display: none;
+        }
+        .hero-content {
+          grid-template-columns: 1fr;
+        }
+        .hero-atelier-card {
+          justify-self: start;
+        }
+        .pdp-layout,
+        .checkout-grid {
+          grid-template-columns: 1fr;
+        }
+        .pdp-gallery {
+          position: static;
+        }
+        .footer-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+      @media (max-width: 640px) {
+        body {
+          padding-bottom: 72px;
+        }
+        .mobile-bottom-nav {
+          display: grid;
+        }
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+        .footer-grid {
+          grid-template-columns: 1fr;
+        }
+        .timeline {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .toast-container {
+          bottom: 5.2rem;
+          right: 0.8rem;
+        }
+      }
+
+      /* Clean additions: portrait framing, mobile WA, shipping & reviews, reduced motion */
+      .card-media img,
+      .pdp-main-img-wrap img,
+      .cat-tile img,
+      .cart-item img {
+        object-position: top center;
+      }
+      .card-media img.is-contain,
+      .pdp-main-img-wrap img.is-contain {
+        object-fit: contain;
+        background: var(--bg-silk);
+      }
+      .floating-wa-btn {
+        position: fixed;
+        bottom: 1.35rem;
+        left: 1.35rem;
+        z-index: 870;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: #136f52;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        font-size: 1.45rem;
+        box-shadow: 0 10px 28px rgba(19, 111, 82, 0.36);
+        transition:
+          transform 0.3s var(--ease-luxury),
+          box-shadow 0.3s ease;
+      }
+      .floating-wa-btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 14px 32px rgba(19, 111, 82, 0.44);
+      }
+      .shipping-options-grid {
+        display: grid;
+        gap: 0.65rem;
+        margin-top: 0.5rem;
+      }
+      .ship-opt-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        border: 1.5px solid var(--border-strong);
+        border-radius: var(--radius-md);
+        background: var(--bg-alabaster);
+        cursor: pointer;
+        transition: all 0.24s var(--ease-luxury);
+      }
+      .ship-opt-card:hover {
+        border-color: var(--gold);
+        background: #fff;
+      }
+      .ship-opt-card.is-selected {
+        border-color: var(--bg-noir);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(18, 17, 16, 0.07);
+      }
+      .data-table-wrap {
+        overflow-x: auto;
+      }
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      .data-table th,
+      .data-table td {
+        text-align: right;
+        padding: 0.78rem 0.72rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      .data-table th {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        background: var(--bg-alabaster);
+        font-weight: 700;
+      }
+      .review-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.05rem 1.2rem;
+        display: grid;
+        gap: 0.35rem;
+      }
+      .stars {
+        color: #c59b57;
+        letter-spacing: 0.06em;
+        font-size: 0.9rem;
+      }
+      .reveal-on-scroll {
+        opacity: 0;
+        transform: translateY(22px);
+        transition:
+          opacity 0.65s var(--ease-luxury),
+          transform 0.65s var(--ease-luxury);
+      }
+      .reveal-on-scroll.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .pay-status-banner {
+        padding: 0.85rem 1rem;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        line-height: 1.7;
+        border: 1px solid rgba(197, 155, 87, 0.35);
+        background: rgba(197, 155, 87, 0.1);
+        color: var(--ink-primary);
+      }
+      @media (max-width: 640px) {
+        .floating-wa-btn {
+          bottom: 5.2rem;
+          left: 0.9rem;
+          width: 48px;
+          height: 48px;
+          font-size: 1.3rem;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .nayvel-curtain {
+          display: none !important;
+        }
+        .reveal-on-scroll {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* ================= ADMIN STUDIO ================= */
+      .admin-shell {
+        display: grid;
+        grid-template-columns: 245px minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+      }
+      .admin-sidebar {
+        background: var(--bg-noir);
+        color: var(--ink-on-dark);
+        border-radius: var(--radius-lg);
+        padding: 1.35rem;
+        position: sticky;
+        top: 92px;
+      }
+      .admin-nav-btn {
+        width: 100%;
+        text-align: right;
+        padding: 0.72rem 0.9rem;
+        border-radius: 10px;
+        color: rgba(250, 248, 244, 0.78);
+        font-size: 0.88rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 0.3rem;
+        transition: all 0.22s ease;
+      }
+      .admin-nav-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+      }
+      .admin-nav-btn.is-active {
+        background: var(--gold);
+        color: #121110;
+        font-weight: 700;
+      }
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .kpi-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 1.15rem 1.25rem;
+      }
+      .kpi-label {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        font-weight: 600;
+      }
+      .kpi-val {
+        font-size: 1.55rem;
+        font-weight: 800;
+        margin-top: 0.25rem;
+        color: var(--ink-primary);
+      }
+      .kpi-note {
+        font-size: 0.74rem;
+        color: var(--emerald);
+        margin-top: 0.2rem;
+      }
+
+      .admin-table-wrap {
+        overflow-x: auto;
+      }
+      .admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+      }
+      .admin-table th,
+      .admin-table td {
+        text-align: right;
+        padding: 0.82rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      .admin-table th {
+        font-size: 0.78rem;
+        color: var(--ink-muted);
+        background: var(--bg-alabaster);
+        font-weight: 700;
+      }
+      .code-copy-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.65rem 0.9rem;
+        border-radius: 10px;
+        background: #171615;
+        color: #f3d79e;
+        font-family: var(--font-latin);
+        font-size: 0.8rem;
+        direction: ltr;
+        text-align: left;
+        overflow-x: auto;
+      }
+
+      body {
+        background: var(--bg-alabaster);
+      }
+      .owner-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 800;
+        background: rgba(250, 248, 244, 0.95);
+        backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--border);
+        padding: 0.85rem 0;
+      }
+      .owner-badge {
+        font-size: 0.72rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 99px;
+        background: var(--bg-noir);
+        color: #f0d295;
+        font-weight: 700;
+      }
+      .filter-pills {
+        display: flex;
+        gap: 0.45rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .filter-pill {
+        padding: 0.42rem 0.85rem;
+        border-radius: 99px;
+        border: 1px solid var(--border-strong);
+        background: #fff;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .filter-pill.is-active {
+        background: var(--bg-noir);
+        color: #fff;
+        border-color: var(--bg-noir);
+      }
+      .status-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-left: 0.35rem;
+      }
+      .status-dot.ok {
+        background: #136f52;
+      }
+      .status-dot.warn {
+        background: #c59b57;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="owner-topbar">
+      <div
+        class="container"
+        style="
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.75rem;
+          flex-wrap: wrap;
+        "
+      >
+        <div style="display: flex; align-items: center; gap: 0.7rem">
+          <span
+            class="brand-mark"
+            style="width: 38px; height: 38px; font-size: 1.45rem"
+            >N</span
+          >
+          <div>
+            <strong
+              style="
+                font-family: var(--font-editorial-latin);
+                font-size: 1.3rem;
+                letter-spacing: 0.08em;
+              "
+              >NAYVEL</strong
+            >
+            <span class="owner-badge" style="margin-right: 0.4rem"
+              >لوحة مالك محمية</span
+            >
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+          "
+          id="topbarActions"
+        >
+          <a
+            href="index.html"
+            target="_blank"
+            rel="noopener"
+            class="btn btn-outline btn-sm"
+            >👁 معاينة المتجر</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main class="container" style="padding: 2rem 1rem 4rem" id="ownerApp">
+      <div
+        class="panel-card"
+        style="max-width: 460px; margin: 3rem auto; text-align: center"
+      >
+        <p>⏳ جاري التحقق من حالة الحماية والاتصال بقاعدة البيانات...</p>
+      </div>
+    </main>
+
+    <div class="backdrop" id="backdrop"></div>
+    <div class="modal-overlay" id="infoModal" role="dialog" aria-modal="true">
+      <div class="modal-card">
+        <button
+          type="button"
+          class="icon-btn modal-close"
+          id="closeInfoModalBtn"
+          aria-label="إغلاق"
+        >
+          ✕
+        </button>
+        <div id="infoModalBody"></div>
+      </div>
+    </div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        const SUPABASE_URL = "https://evmapbjhqgfnjwizcsui.supabase.co";
+        const SUPABASE_ANON_KEY =
+          "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV2bWFwYmpocWdmbmp3aXpjc3VpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTczOTU1NTMsImV4cCI6MjExMjk3MTU1M30.uyLgZcHy4tSdTbPFx0X3H-SA0suYaXpgiaHkZke0BFk";
+        const sb = window.supabase.createClient(
+          SUPABASE_URL,
+          SUPABASE_ANON_KEY,
+        );
+
+        const CATEGORIES = [
+          { id: "jackets", label: "جواكت وترنش" },
+          { id: "sets", label: "أطقم كاجوال" },
+          { id: "hoodies", label: "هوديز وسويت شيرت" },
+          { id: "pants", label: "بناطيل ووايد ليج" },
+          { id: "tops", label: "قمصان وبلايز" },
+        ];
+
+        const DEFAULT_GOV_FEES = {
+          القاهرة: 55,
+          الجيزة: 55,
+          "القليوبية والعبور": 60,
+          الإسكندرية: 70,
+          "الشرقية والدلتا": 75,
+          "بورسعيد والإسماعيلية والسويس": 75,
+          "البحر الأحمر وشرم الشيخ": 95,
+          "محافظات الصعيد": 90,
+        };
+
+        const st = {
+          isClaimed: true,
+          user: null,
+          isAdmin: false,
+          tab: "products",
+          orderFilter: "all",
+          products: [],
+          orders: [],
+          messages: [],
+          settingsRow: null,
+          gwStatus: {
+            gatewayConfigured: false,
+            activeProvider: "none",
+            hasPaymob: false,
+            hasKashier: false,
+          },
+          editingId: null,
+          editorImages: [],
+          editorColors: [],
+          knownOrderIds: new Set(),
+          knownMsgIds: new Set(),
+          unseenOrders: 0,
+          soundEnabled: true,
+          pollTimer: null,
+          rtChannel: null,
+        };
+
+        const BASE_TITLE = "NAYVEL — لوحة الإدارة الخاصة";
+        function playOrderChime() {
+          if (!st.soundEnabled) return;
+          try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            const ctx = new AC();
+            [660, 880, 1100].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = "sine";
+              osc.frequency.value = freq;
+              gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+              gain.gain.exponentialRampToValueAtTime(
+                0.18,
+                ctx.currentTime + i * 0.14 + 0.03,
+              );
+              gain.gain.exponentialRampToValueAtTime(
+                0.001,
+                ctx.currentTime + i * 0.14 + 0.35,
+              );
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(ctx.currentTime + i * 0.14);
+              osc.stop(ctx.currentTime + i * 0.14 + 0.38);
+            });
+          } catch {}
+        }
+        function notifyBrowser(title, body) {
+          try {
+            if (
+              "Notification" in window &&
+              Notification.permission === "granted"
+            ) {
+              new Notification(title, { body, icon: "assets/favicon.svg" });
+            }
+          } catch {}
+        }
+        function handleNewOrderDetected(ord) {
+          if (!ord || st.knownOrderIds.has(ord.id)) return;
+          st.knownOrderIds.add(ord.id);
+          st.unseenOrders += 1;
+          document.title = `(${st.unseenOrders}) طلب جديد! — ${BASE_TITLE}`;
+          playOrderChime();
+          notifyBrowser(
+            `🛍️ طلب جديد — ${ord.id}`,
+            `${ord.customer_name || "عميلة"} • ${fmtEGP(ord.total || 0)} • ${ord.governorate || ""}`,
+          );
+          toast(
+            `🛍️ وصل طلب جديد الآن: ${ord.id} — ${ord.customer_name || ""} (${fmtEGP(ord.total || 0)})`,
+            "success",
+          );
+        }
+        function startLiveOrderMonitor() {
+          if (st.pollTimer) clearInterval(st.pollTimer);
+          st.knownOrderIds = new Set(st.orders.map((o) => o.id));
+          st.knownMsgIds = new Set(st.messages.map((m) => m.id));
+          // Reliable 20-second live polling (works everywhere even without Realtime publication)
+          st.pollTimer = setInterval(async () => {
+            if (!st.isAdmin) return;
+            const [oRes, mRes] = await Promise.all([
+              sb
+                .from("orders")
+                .select("*")
+                .order("created_at", { ascending: false }),
+              sb
+                .from("contact_messages")
+                .select("*")
+                .order("created_at", { ascending: false }),
+            ]);
+            let changed = false;
+            if (!oRes.error && Array.isArray(oRes.data)) {
+              const newOrds = oRes.data.filter(
+                (o) => !st.knownOrderIds.has(o.id),
+              );
+              if (newOrds.length) {
+                newOrds.forEach(handleNewOrderDetected);
+                st.orders = oRes.data;
+                changed = true;
+              }
+            }
+            if (!mRes.error && Array.isArray(mRes.data)) {
+              const newMsgs = mRes.data.filter(
+                (m) => !st.knownMsgIds.has(m.id),
+              );
+              if (newMsgs.length) {
+                newMsgs.forEach((m) => {
+                  st.knownMsgIds.add(m.id);
+                  toast(`✉️ رسالة جديدة من ${m.name}`, "info");
+                });
+                st.messages = mRes.data;
+                playOrderChime();
+                changed = true;
+              }
+            }
+            if (
+              changed &&
+              (st.tab === "orders" ||
+                st.tab === "messages" ||
+                st.tab === "overview")
+            ) {
+              renderDashboard();
+            } else if (changed) {
+              const ordBtn = document.querySelector('[data-tab="orders"]');
+              if (ordBtn)
+                ordBtn.textContent = `🧾 الطلبات (${st.orders.length})${st.unseenOrders ? " 🔴" : ""}`;
+            }
+          }, 20000);
+          // Also subscribe via Supabase Realtime if publication is active
+          try {
+            if (st.rtChannel) sb.removeChannel(st.rtChannel);
+            st.rtChannel = sb
+              .channel("owner-live-orders")
+              .on(
+                "postgres_changes",
+                { event: "INSERT", schema: "public", table: "orders" },
+                (payload) => {
+                  if (payload?.new) {
+                    st.orders.unshift(payload.new);
+                    handleNewOrderDetected(payload.new);
+                    if (st.tab === "orders" || st.tab === "overview")
+                      renderDashboard();
+                  }
+                },
+              )
+              .subscribe();
+          } catch {}
+        }
+        function stopLiveOrderMonitor() {
+          if (st.pollTimer) {
+            clearInterval(st.pollTimer);
+            st.pollTimer = null;
+          }
+          if (st.rtChannel) {
+            try {
+              sb.removeChannel(st.rtChannel);
+            } catch {}
+            st.rtChannel = null;
+          }
+          document.title = BASE_TITLE;
+        }
+
+        const esc = (s) =>
+          String(s ?? "").replace(
+            /[&<>"']/g,
+            (m) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[m],
+          );
+        const fmtEGP = (n) => `${Number(n || 0).toLocaleString("en-US")} ج.م`;
+        const safeImg = (u) => {
+          const s = String(u || "").trim();
+          return s.startsWith("assets/") ||
+            s.startsWith("https://") ||
+            s.startsWith("http://")
+            ? s
+            : "";
+        };
+
+        function isRealPhone(raw) {
+          const d = String(raw || "").replace(/[^\d]/g, "");
+          return (
+            d.length >= 10 &&
+            d !== "01000000000" &&
+            d !== "201000000000" &&
+            !/^0+$/.test(d)
+          );
+        }
+        function isRealHandle(raw) {
+          const v = String(raw || "")
+            .trim()
+            .toLowerCase();
+          return Boolean(
+            v &&
+            v !== "nayvel@instapay" &&
+            v !== "nayvel.store@instapay" &&
+            !v.includes("example"),
+          );
+        }
+
+        function toast(msg, type = "info") {
+          const box = document.getElementById("toastContainer");
+          const el = document.createElement("div");
+          el.className = `toast ${type === "success" ? "is-success" : type === "error" ? "is-error" : ""}`;
+          el.innerHTML = `<span>${type === "success" ? "✓" : type === "error" ? "⚠" : "✦"}</span><span>${esc(msg)}</span>`;
+          box.appendChild(el);
+          setTimeout(() => {
+            el.style.opacity = "0";
+            setTimeout(() => el.remove(), 300);
+          }, 3600);
+        }
+        function openModal(html) {
+          document.getElementById("infoModalBody").innerHTML = html;
+          document.getElementById("infoModal").classList.add("is-open");
+        }
+        function closeModal() {
+          document.getElementById("infoModal").classList.remove("is-open");
+        }
+        document
+          .getElementById("closeInfoModalBtn")
+          .addEventListener("click", closeModal);
+        document.getElementById("infoModal").addEventListener("click", (e) => {
+          if (e.target.id === "infoModal") closeModal();
+        });
+
+        function copyText(txt) {
+          navigator.clipboard
+            ?.writeText(txt)
+            .then(() => toast("تم النسخ ✓", "success"))
+            .catch(() => toast(txt));
+        }
+
+        async function resizeImageToBlob(file, maxW = 1200, quality = 0.84) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+              URL.revokeObjectURL(url);
+              const ratio = Math.min(1, maxW / img.width);
+              const w = Math.max(1, Math.round(img.width * ratio));
+              const h = Math.max(1, Math.round(img.height * ratio));
+              const canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.drawImage(img, 0, 0, w, h);
+              canvas.toBlob(
+                (blob) =>
+                  blob ? resolve(blob) : reject(new Error("فشل ضغط الصورة")),
+                "image/jpeg",
+                quality,
+              );
+            };
+            img.onerror = () => {
+              URL.revokeObjectURL(url);
+              reject(new Error("ملف صورة غير صالح"));
+            };
+            img.src = url;
+          });
+        }
+
+        async function boot() {
+          const [setRes, sessRes, gwRes] = await Promise.all([
+            sb.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+            sb.auth.getSession(),
+            fetch(`${SUPABASE_URL}/functions/v1/payment-webhook?action=status`)
+              .then((r) => (r.ok ? r.json() : null))
+              .catch(() => null),
+          ]);
+          if (setRes.data) {
+            st.settingsRow = setRes.data;
+            st.isClaimed = Boolean(setRes.data.is_claimed);
+          }
+          if (gwRes) st.gwStatus = gwRes;
+          st.user = sessRes.data?.session?.user || null;
+
+          if (st.user) {
+            await checkAdminAndLoad();
+          } else {
+            renderAuth();
+          }
+        }
+
+        async function checkAdminAndLoad() {
+          const { data: adminRow } = await sb
+            .from("store_admins")
+            .select("user_id, email")
+            .eq("user_id", st.user.id)
+            .maybeSingle();
+          if (adminRow) {
+            st.isAdmin = true;
+            await loadAllAdminData();
+            startLiveOrderMonitor();
+            initEditor(null);
+            renderDashboard();
+            return;
+          }
+          // If store is NOT claimed yet, claim it now atomically (trigger sets is_claimed = true)
+          if (!st.isClaimed) {
+            const { error: claimErr } = await sb
+              .from("store_admins")
+              .insert({ user_id: st.user.id, email: st.user.email || "" });
+            if (!claimErr) {
+              st.isAdmin = true;
+              st.isClaimed = true;
+              toast(
+                "تم تفعيل حساب مالك المتجر وإغلاق التسجيل لأي شخص آخر بنجاح ✓",
+                "success",
+              );
+              await loadAllAdminData();
+              startLiveOrderMonitor();
+              initEditor(null);
+              renderDashboard();
+              return;
+            }
+          }
+          await sb.auth.signOut();
+          st.user = null;
+          st.isAdmin = false;
+          toast("هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة", "error");
+          renderAuth();
+        }
+
+        async function loadAllAdminData() {
+          const [pRes, oRes, mRes, sRes] = await Promise.all([
+            sb
+              .from("products")
+              .select("*")
+              .order("sort_order", { ascending: true })
+              .order("created_at", { ascending: false }),
+            sb
+              .from("orders")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            sb
+              .from("contact_messages")
+              .select("*")
+              .order("created_at", { ascending: false }),
+            sb.from("store_settings").select("*").eq("id", 1).maybeSingle(),
+          ]);
+          if (!pRes.error) st.products = pRes.data || [];
+          if (!oRes.error) st.orders = oRes.data || [];
+          if (!mRes.error) st.messages = mRes.data || [];
+          if (!sRes.error && sRes.data) {
+            st.settingsRow = sRes.data;
+            st.isClaimed = Boolean(sRes.data.is_claimed);
+          }
+        }
+
+        function renderAuth() {
+          document.getElementById("topbarActions").innerHTML =
+            `<a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">👁 معاينة المتجر</a>`;
+          const canClaim = !st.isClaimed;
+          document.getElementById("ownerApp").innerHTML = `
+          <div class="panel-card" style="max-width:470px; margin:2.5rem auto; padding:2.3rem 1.8rem;">
+            <div class="brand-mark" style="margin:0 auto 1rem; width:56px; height:56px; font-size:2rem;">N</div>
+            <h1 style="font-family:var(--font-editorial-ar); font-size:1.85rem; text-align:center; margin-bottom:0.4rem;">
+              ${canClaim ? "تفعيل حساب مالك المتجر (لأول مرة)" : "تسجيل دخول مالك المتجر"}
+            </h1>
+            <p style="font-size:0.86rem; color:var(--ink-secondary); text-align:center; line-height:1.75; margin-bottom:1.4rem;">
+              ${
+                canClaim
+                  ? "هذه اللوحة محمية بـ Supabase Auth + RLS وليست مربوطة في واجهة المتجر. أنشئ حسابك الشخصي بالبريد الإلكتروني وكلمة مرور قوية ليُقفل المتجر باسمك فقط."
+                  : "سجّل الدخول ببريد المالك وكلمة المرور لإدارة الموديلات والطلبات وطرق الدفع."
+              }
+            </p>
+            <form id="authForm" style="display:grid; gap:0.9rem;">
+              <div class="form-group">
+                <label class="field-label" for="authEmail">البريد الإلكتروني للمالك</label>
+                <input id="authEmail" type="email" class="field-input" dir="ltr" required placeholder="owner@domain.com" autocomplete="email" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="authPass">كلمة المرور (8 أحرف على الأقل)</label>
+                <input id="authPass" type="password" class="field-input" dir="ltr" required minlength="8" autocomplete="${canClaim ? "new-password" : "current-password"}" />
+              </div>
+              <button type="submit" class="btn btn-gold btn-sheen" id="authSubmitBtn">
+                ${canClaim ? "🔒 إنشاء حساب المالك وقفل اللوحة باسمي" : "تسجيل الدخول الآمن"}
+              </button>
+              ${canClaim ? `<button type="button" class="btn btn-outline btn-sm" id="switchToLoginBtn">لديّ حساب مسجل بالفعل</button>` : ""}
+            </form>
+          </div>
+        `;
+          let mode = canClaim ? "signup" : "login";
+          document
+            .getElementById("switchToLoginBtn")
+            ?.addEventListener("click", (e) => {
+              mode = mode === "signup" ? "login" : "signup";
+              document.getElementById("authSubmitBtn").textContent =
+                mode === "signup"
+                  ? "🔒 إنشاء حساب المالك وقفل اللوحة باسمي"
+                  : "تسجيل الدخول الآمن";
+              e.target.textContent =
+                mode === "signup"
+                  ? "لديّ حساب مسجل بالفعل"
+                  : "إنشاء حساب المالك لأول مرة";
+            });
+          document
+            .getElementById("authForm")
+            .addEventListener("submit", async (e) => {
+              e.preventDefault();
+              const btn = document.getElementById("authSubmitBtn");
+              btn.disabled = true;
+              const email = document.getElementById("authEmail").value.trim();
+              const password = document.getElementById("authPass").value;
+              try {
+                if (mode === "signup") {
+                  const { data, error } = await sb.auth.signUp({
+                    email,
+                    password,
+                  });
+                  if (error) throw error;
+                  if (!data.session) {
+                    toast(
+                      "تم إنشاء الحساب! افتح بريدك الإلكتروني لتأكيد الرابط ثم سجّل الدخول.",
+                      "success",
+                    );
+                    mode = "login";
+                    btn.textContent = "تسجيل الدخول الآمن";
+                    btn.disabled = false;
+                    return;
+                  }
+                  st.user = data.user;
+                } else {
+                  const { data, error } = await sb.auth.signInWithPassword({
+                    email,
+                    password,
+                  });
+                  if (error) throw error;
+                  st.user = data.user;
+                }
+                await checkAdminAndLoad();
+              } catch (err) {
+                toast(err.message || "تعذر تسجيل الدخول", "error");
+                btn.disabled = false;
+              }
+            });
+        }
+
+        const ALL_PAYMENT_METHODS = [
+          "cod",
+          "card_on_delivery",
+          "manual_vodafone",
+          "manual_instapay",
+          "online_gateway",
+        ];
+        const PM_OPTIONS = [
+          { key: "cod", label: "كاش عند الاستلام (COD)", short: "كاش" },
+          {
+            key: "card_on_delivery",
+            label: "بطاقة مع المندوب (POS)",
+            short: "POS",
+          },
+          {
+            key: "manual_vodafone",
+            label: "تحويل فودافون كاش",
+            short: "فودافون كاش",
+          },
+          {
+            key: "manual_instapay",
+            label: "تحويل InstaPay",
+            short: "InstaPay",
+          },
+          {
+            key: "online_gateway",
+            label: "دفع إلكتروني (Paymob / Kashier)",
+            short: "أونلاين",
+          },
+        ];
+        function getProductPayMethods(p) {
+          if (
+            Array.isArray(p?.allowed_payment_methods) &&
+            p.allowed_payment_methods.length
+          ) {
+            const clean = p.allowed_payment_methods.filter((k) =>
+              ALL_PAYMENT_METHODS.includes(k),
+            );
+            if (clean.length) return clean;
+          }
+          return p?.allow_cod === false
+            ? ["manual_vodafone", "manual_instapay", "online_gateway"]
+            : [...ALL_PAYMENT_METHODS];
+        }
+        function isValidEgMobile(raw) {
+          const d = String(raw || "").replace(/[^\d]/g, "");
+          return /^01[0125]\d{8}$/.test(d);
+        }
+
+        function initEditor(productId) {
+          st.editingId = productId;
+          const p = productId
+            ? st.products.find((x) => x.id === productId)
+            : null;
+          const gallery =
+            p && Array.isArray(p.gallery) && p.gallery.length
+              ? p.gallery
+              : p?.image
+                ? [p.image]
+                : [];
+          st.editorImages = [...gallery];
+          st.editorPayMethods = getProductPayMethods(p);
+          st.editorColors =
+            p && Array.isArray(p.colors) && p.colors.length
+              ? p.colors.map((c) => ({
+                  name: c.name || "لون",
+                  hex: c.hex || "#B9946B",
+                  imgIndex: Number(c.imgIndex || 0),
+                  stock:
+                    c.stock && typeof c.stock === "object"
+                      ? { S: 0, M: 0, L: 0, XL: 0, XXL: 0, ...c.stock }
+                      : { S: 3, M: 5, L: 5, XL: 3, XXL: 2 },
+                }))
+              : [
+                  {
+                    name: "بيج رملي",
+                    hex: "#D4C3A9",
+                    imgIndex: 0,
+                    stock: { S: 4, M: 6, L: 5, XL: 3, XXL: 2 },
+                  },
+                ];
+        }
+
+        function renderReceiptCheckBox(o) {
+          const pd =
+            o.payment_details && typeof o.payment_details === "object"
+              ? o.payment_details
+              : {};
+          const rc = pd.receiptCheck;
+          if (!rc) return "";
+          const bg =
+            rc.status === "ai_matched" || rc.status === "ocr_matched"
+              ? "#e7f4ee"
+              : rc.status === "ai_mismatch" || rc.status === "ocr_mismatch"
+                ? "#fdeaea"
+                : rc.status === "ai_partial" || rc.status === "ocr_partial"
+                  ? "#fff7e0"
+                  : "var(--bg-alabaster)";
+          const bd =
+            rc.status === "ai_matched" || rc.status === "ocr_matched"
+              ? "rgba(19,111,82,0.35)"
+              : rc.status === "ai_mismatch" || rc.status === "ocr_mismatch"
+                ? "rgba(166,50,50,0.4)"
+                : rc.status === "ai_partial" || rc.status === "ocr_partial"
+                  ? "rgba(197,155,87,0.45)"
+                  : "var(--border)";
+          const title =
+            rc.status === "ai_matched"
+              ? "✓ فحص الإيصال (AI): مطابق مبدئياً"
+              : rc.status === "ai_mismatch"
+                ? "⚠ تحذير: اختلاف أو مرجع مكرر"
+                : rc.status === "ai_partial"
+                  ? "📋 إيصال واضح (AI) — راجع التفاصيل"
+                  : rc.status === "ocr_matched"
+                    ? "🔎 فحص الإيصال (OCR): مطابق مبدئياً"
+                    : rc.status === "ocr_mismatch"
+                      ? "⚠ تحذير (OCR): اختلاف أو صورة غير واضحة"
+                      : rc.status === "ocr_partial"
+                        ? "🔎 فحص الإيصال (OCR): تم رصد إيصال"
+                        : "🛡 فحص سلامة الملف: سليم وغير مكرر";
+          const lines = [];
+          if (rc.detectedAmount != null)
+            lines.push(
+              `المبلغ المقروء: <strong>${fmtEGP(rc.detectedAmount)}</strong> ${rc.amountMatch === true ? "✓" : rc.amountMatch === false ? "✕" : ""}`,
+            );
+          if (rc.detectedRecipient)
+            lines.push(
+              `المحوّل إليه: <bdi>${esc(rc.detectedRecipient)}</bdi> ${rc.recipientMatch === true ? "✓" : rc.recipientMatch === false ? "✕" : ""}`,
+            );
+          if (rc.detectedRef)
+            lines.push(`المرجع: <bdi>${esc(rc.detectedRef)}</bdi>`);
+          if (rc.refDuplicateOf)
+            lines.push(
+              `<strong style="color:var(--danger);">مرجع مكرر مع: ${esc(rc.refDuplicateOf)}</strong>`,
+            );
+          if (rc.summary) lines.push(`<span>${esc(rc.summary)}</span>`);
+          return `<div style="margin-top:0.4rem; padding:0.45rem 0.6rem; border-radius:8px; background:${bg}; border:1px solid ${bd}; font-size:0.73rem; line-height:1.55; max-width:255px;">
+          <div style="font-weight:800; margin-bottom:0.15rem;">${title}</div>
+          ${lines.join("<br>")}
+        </div>`;
+        }
+
+        function totalProdStock(p) {
+          const cols = Array.isArray(p.colors) ? p.colors : [];
+          const s = cols.reduce(
+            (acc, c) =>
+              acc +
+              Object.values(c.stock || {}).reduce(
+                (a, b) => a + Number(b || 0),
+                0,
+              ),
+            0,
+          );
+          return s > 0 ? s : Number(p.stock || 0);
+        }
+
+        function payBadge(o) {
+          const s = o.payment_status;
+          if (s === "paid")
+            return `<span class="badge badge-emerald">✓ مدفوع ومؤكّد</span>`;
+          if (s === "pending_verification")
+            return `<span class="badge badge-gold">📸 بانتظار مراجعة التحويل</span>`;
+          if (s === "pending")
+            return `<span class="badge badge-gold">⏳ بانتظار بوابة الدفع</span>`;
+          if (s === "failed")
+            return `<span class="badge badge-danger">✕ فشل / مرفوض</span>`;
+          return `<span class="badge badge-dark">💵 عند الاستلام</span>`;
+        }
+
+        function renderProductsTab() {
+          const editing = st.editingId
+            ? st.products.find((p) => p.id === st.editingId)
+            : null;
+          return `
+          <div style="display:grid; gap:1.4rem;">
+            <div class="panel-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.7rem; margin-bottom:1.1rem;">
+                <h2 style="font-size:1.12rem;">${editing ? `تعديل الموديل: ${esc(editing.name)}` : "✨ إضافة موديل جديد (يظهر فوراً لكل العميلات)"}</h2>
+                ${editing ? `<button type="button" class="btn btn-outline btn-sm" id="cancelEditBtn">إلغاء التعديل</button>` : ""}
+              </div>
+              <form id="productForm" style="display:grid; gap:1rem;">
+                <div class="form-grid">
+                  <div class="form-group"><label class="field-label">اسم الموديل *</label><input id="edTitle" class="field-input" required value="${esc(editing?.name || "")}" placeholder="مثال: بليزر كاجوال كتان بيج" /></div>
+                  <div class="form-group"><label class="field-label">كود الموديل (SKU) *</label><input id="edSku" class="field-input" dir="ltr" required value="${esc(editing?.sku || "NV-" + (2607 + st.products.length))}" /></div>
+                  <div class="form-group"><label class="field-label">القسم</label>
+                    <select id="edCategory" class="field-select">${CATEGORIES.map((c) => `<option value="${c.id}" ${editing?.category === c.id ? "selected" : ""}>${c.label}</option>`).join("")}</select>
+                  </div>
+                  <div class="form-group"><label class="field-label">النوع</label>
+                    <select id="edDept" class="field-select">
+                      <option value="women" ${!editing || editing.department === "women" ? "selected" : ""}>كاجوال حريمي</option>
+                      <option value="men" ${editing?.department === "men" ? "selected" : ""}>كاجوال رجالي</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="field-label">السعر الحالي (ج.م) *</label><input id="edPrice" type="number" min="1" class="field-input" required value="${editing?.price || 1250}" /></div>
+                  <div class="form-group"><label class="field-label">السعر قبل الخصم (اختياري)</label><input id="edOldPrice" type="number" min="0" class="field-input" value="${editing?.original_price || ""}" /></div>
+                  <div class="form-group"><label class="field-label">الشارة (Badge)</label><input id="edBadge" class="field-input" value="${esc(editing?.badge || "تشكيلة جديدة")}" /></div>
+                  <div class="form-group"><label class="field-label">ترتيب العرض (الأصغر أولاً)</label><input id="edSort" type="number" class="field-input" value="${editing?.sort_order ?? 10}" /></div>
+                  <div class="form-group"><label class="field-label">اتساع القَصّة</label>
+                    <select id="edFitScore" class="field-select">
+                      <option value="30" ${Number(editing?.fit_score) < 40 ? "selected" : ""}>ضيق</option>
+                      <option value="50" ${Number(editing?.fit_score) >= 40 && Number(editing?.fit_score) < 60 ? "selected" : ""}>مضبوط</option>
+                      <option value="65" ${!editing || (Number(editing?.fit_score) >= 60 && Number(editing?.fit_score) < 85) ? "selected" : ""}>مريح</option>
+                      <option value="90" ${Number(editing?.fit_score) >= 85 ? "selected" : ""}>أوفر سايز</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="field-label">ملاءمة إطار الصورة</label>
+                    <select id="edImageFit" class="field-select">
+                      <option value="cover" ${!editing || editing.image_fit !== "contain" ? "selected" : ""}>ملء الإطار بأناقة (Cover)</option>
+                      <option value="contain" ${editing?.image_fit === "contain" ? "selected" : ""}>عرض الصورة كاملة بدون قص (Contain)</option>
+                    </select>
+                  </div>
+                  <div class="form-group"><label class="field-label">رسوم توصيل إضافية للموديل (ج.م)</label><input id="edExtraShip" type="number" min="0" class="field-input" value="${editing?.extra_shipping_fee ?? 0}" /></div>
+                  <div class="form-group"><label class="field-label">رسوم COD مخصصة لهذا الموديل (اتركه فارغاً للافتراضي)</label><input id="edCodOverride" type="number" min="0" class="field-input" value="${editing?.cod_fee_override ?? ""}" placeholder="تلقائي" /></div>
+                  <div class="form-group full"><label class="field-label">الخامة والمواصفات</label><input id="edFabric" class="field-input" value="${esc(editing?.fabric || "قطن مصري 100%")}" /></div>
+                  <div class="form-group full"><label class="field-label">العناية بالغسيل</label><input id="edCare" class="field-input" value="${esc(editing?.care || "غسيل لطيف بماء بارد 30°")}" /></div>
+                  <div class="form-group full"><label class="field-label">وصف الموديل</label><textarea id="edDesc" class="field-textarea">${esc(editing?.description || "")}</textarea></div>
+                </div>
+
+                <div style="background:var(--bg-alabaster); padding:1rem; border-radius:12px; border:1px dashed var(--border-strong);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem; margin-bottom:0.75rem;">
+                    <strong style="font-size:0.9rem;">📸 صور الموديل (تُرفع مباشرة على Supabase Storage CDN)</strong>
+                    <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+                      <span>+ رفع صور من جهازك</span>
+                      <input type="file" id="edImageUpload" accept="image/jpeg,image/png,image/webp" multiple style="display:none;" />
+                    </label>
+                  </div>
+                  <div id="edUploadHint" style="font-size:0.78rem; color:var(--ink-muted); margin-bottom:0.6rem;"></div>
+                  <div id="edImagesPreview" style="display:flex; gap:0.75rem; flex-wrap:wrap;"></div>
+                </div>
+
+                <div style="background:var(--bg-alabaster); padding:1rem; border-radius:12px; border:1px solid var(--border);">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;">
+                    <strong style="font-size:0.9rem;">🎨 الألوان والمخزون لكل مقاس (تخصيص كامل لكل لون)</strong>
+                    <button type="button" class="btn btn-outline btn-sm" id="addColorBtn">+ إضافة لون</button>
+                  </div>
+                  <div id="edColorsList" style="display:grid; gap:0.75rem;"></div>
+                </div>
+
+                <div style="background:var(--bg-alabaster); padding:1rem; border-radius:12px; border:1px solid var(--border);">
+                  <div style="margin-bottom:0.65rem;">
+                    <strong style="font-size:0.9rem;">💳 طرق الدفع المتاحة لهذا الموديل</strong>
+                    <div style="font-size:0.76rem; color:var(--ink-muted);">اختر الوسائل المسموح بها لهذا الموديل فقط (ويشترط أن تكون مفعّلة في إعدادات المتجر أيضاً).</div>
+                  </div>
+                  <div style="display:flex; gap:0.8rem 1.2rem; flex-wrap:wrap;">
+                    ${PM_OPTIONS.map(
+                      (opt) => `
+                      <label style="display:flex; align-items:center; gap:0.45rem; font-size:0.85rem; font-weight:700; cursor:pointer;">
+                        <input type="checkbox" class="ed-pm-checkbox" value="${opt.key}" ${st.editorPayMethods.includes(opt.key) ? "checked" : ""} />
+                        <span>${esc(opt.label)}</span>
+                      </label>
+                    `,
+                    ).join("")}
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-gold btn-sheen" id="saveProductBtn" style="width:fit-content;">💾 حفظ ونشر الموديل في المتجر</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="font-size:1.08rem; margin-bottom:1rem;">كل الموديلات في قاعدة البيانات (${st.products.length})</h2>
+              <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>الموديل</th><th>الكود</th><th>السعر</th><th>المخزون</th><th>طرق الدفع</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                  ${
+                    st.products
+                      .map((p) => {
+                        const pms = getProductPayMethods(p);
+                        const pmChips = pms
+                          .map(
+                            (k) =>
+                              PM_OPTIONS.find((o) => o.key === k)?.short || k,
+                          )
+                          .join(" • ");
+                        return `
+                    <tr>
+                      <td>
+                        <div style="display:flex; align-items:center; gap:0.65rem;">
+                          <img src="${safeImg(p.image)}" style="width:42px; height:54px; object-fit:cover; object-position:top center; border-radius:8px; background:var(--bg-silk);" alt="" />
+                          <div><div style="font-weight:700;">${esc(p.name)}</div><div style="font-size:0.75rem; color:var(--ink-muted);">${(p.colors || []).length} ألوان • ${esc(p.department === "men" ? "رجالي" : "حريمي")}</div></div>
+                        </div>
+                      </td>
+                      <td style="font-family:var(--font-latin);">${esc(p.sku)}</td>
+                      <td><strong>${fmtEGP(p.price)}</strong></td>
+                      <td><span class="badge ${totalProdStock(p) > 8 ? "badge-emerald" : "badge-gold"}">${totalProdStock(p)} قطعة</span></td>
+                      <td style="font-size:0.76rem; max-width:190px; line-height:1.5;">${esc(pmChips)}</td>
+                      <td>
+                        <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+                          <a href="index.html#/model/${encodeURIComponent(p.id)}" target="_blank" rel="noopener" class="btn btn-outline btn-sm">عرض</a>
+                          <button type="button" class="btn btn-outline btn-sm" data-edit-prod="${esc(p.id)}">تعديل</button>
+                          <button type="button" class="btn btn-danger btn-sm" data-del-prod="${esc(p.id)}">حذف</button>
+                        </div>
+                      </td>
+                    </tr>
+                  `;
+                      })
+                      .join("") ||
+                    `<tr><td colspan="6" style="text-align:center; color:var(--ink-muted);">لا توجد موديلات بعد.</td></tr>`
+                  }
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        `;
+        }
+
+        function renderOrdersTab() {
+          const SHIP_STAGES = [
+            "جديد",
+            "قيد التجهيز",
+            "تم التجهيز",
+            "مع المندوب",
+            "تم التسليم",
+            "ملغي",
+          ];
+          const NEXT_STEP = {
+            جديد: { to: "قيد التجهيز", label: "ابدأ التجهيز ←" },
+            "قيد التجهيز": { to: "تم التجهيز", label: "الشحنة اتجهزت ←" },
+            "تم التجهيز": { to: "مع المندوب", label: "سلّمتها للمندوب ←" },
+            "مع المندوب": { to: "تم التسليم", label: "تم التسليم ✓" },
+          };
+          const counts = {
+            all: st.orders.length,
+            verify: st.orders.filter(
+              (o) => o.payment_status === "pending_verification",
+            ).length,
+            جديد: st.orders.filter((o) => o.status === "جديد").length,
+            "قيد التجهيز": st.orders.filter((o) => o.status === "قيد التجهيز")
+              .length,
+            "تم التجهيز": st.orders.filter((o) => o.status === "تم التجهيز")
+              .length,
+            "مع المندوب": st.orders.filter((o) => o.status === "مع المندوب")
+              .length,
+            "تم التسليم": st.orders.filter((o) => o.status === "تم التسليم")
+              .length,
+            ملغي: st.orders.filter((o) => o.status === "ملغي").length,
+          };
+          const filtered =
+            st.orderFilter === "all"
+              ? st.orders
+              : st.orderFilter === "verify"
+                ? st.orders.filter(
+                    (o) => o.payment_status === "pending_verification",
+                  )
+                : st.orders.filter(
+                    (o) =>
+                      o.payment_status === st.orderFilter ||
+                      o.status === st.orderFilter,
+                  );
+
+          const waStatusHref = (o) => {
+            const d = String(o.phone || "").replace(/[^\d]/g, "");
+            const intl = d.startsWith("01") ? "2" + d : d;
+            const msg = `مرحباً ${o.customer_name}، تحديث من متجر NAYVEL بخصوص طلبك رقم ${o.id}:\nحالة الشحنة الحالية: ${o.status}\nالإجمالي: ${fmtEGP(o.total)}`;
+            return intl.length >= 11
+              ? `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`
+              : "";
+          };
+
+          return `
+          <div style="display:grid; gap:1.1rem;">
+            <div class="kpi-grid" style="margin-bottom:0;">
+              <div class="kpi-card"><div class="kpi-label">طلبات جديدة</div><div class="kpi-val">${counts["جديد"]}</div></div>
+              <div class="kpi-card"><div class="kpi-label">قيد التجهيز</div><div class="kpi-val" style="color:var(--gold-deep);">${counts["قيد التجهيز"]}</div></div>
+              <div class="kpi-card"><div class="kpi-label">جاهزة للشحن</div><div class="kpi-val" style="color:var(--emerald);">${counts["تم التجهيز"]}</div></div>
+              <div class="kpi-card"><div class="kpi-label">مع المندوب</div><div class="kpi-val">${counts["مع المندوب"]}</div></div>
+              <div class="kpi-card"><div class="kpi-label">تم التسليم</div><div class="kpi-val" style="color:var(--emerald);">${counts["تم التسليم"]}</div></div>
+            </div>
+            <div class="panel-card">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+                <h2 style="font-size:1.1rem;">الطلبات وحالة الشحن (${st.orders.length})</h2>
+                <div style="display:flex; align-items:center; gap:0.6rem; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" id="exportOrdersBtn">تنزيل الطلبات (Excel)</button>
+                  <span style="font-size:0.78rem; color:var(--ink-muted);">أي تغيير هنا يظهر فوراً للعميلة في صفحة «تتبعي طلبك»</span>
+                </div>
+              </div>
+              <div class="filter-pills">
+                ${[
+                  ["all", `الكل (${counts.all})`],
+                  ["جديد", `جديد (${counts["جديد"]})`],
+                  ["قيد التجهيز", `قيد التجهيز (${counts["قيد التجهيز"]})`],
+                  ["تم التجهيز", `تم التجهيز (${counts["تم التجهيز"]})`],
+                  ["مع المندوب", `مع المندوب (${counts["مع المندوب"]})`],
+                  ["تم التسليم", `تم التسليم (${counts["تم التسليم"]})`],
+                  ["ملغي", `ملغي (${counts["ملغي"]})`],
+                  ["verify", `مراجعة تحويل (${counts.verify})`],
+                ]
+                  .map(
+                    ([k, lbl]) => `
+                  <button type="button" class="filter-pill ${st.orderFilter === k ? "is-active" : ""}" data-ord-filter="${esc(k)}">${esc(lbl)}</button>
+                `,
+                  )
+                  .join("")}
+              </div>
+              <div class="admin-table-wrap"><table class="admin-table">
+                <thead><tr><th>رقم الطلب</th><th>العميلة</th><th>الإجمالي</th><th>حالة الدفع</th><th>حالة الشحن والتجهيز</th><th>إجراءات</th></tr></thead>
+                <tbody>
+                  ${
+                    filtered
+                      .map((o) => {
+                        const pd =
+                          o.payment_details &&
+                          typeof o.payment_details === "object"
+                            ? o.payment_details
+                            : {};
+                        const next = NEXT_STEP[o.status];
+                        const waLink = waStatusHref(o);
+                        return `
+                      <tr>
+                        <td>
+                          <div style="font-family:var(--font-latin); font-weight:800;">${esc(o.id)}</div>
+                          <div style="font-size:0.72rem; color:var(--ink-muted);">${new Date(o.created_at).toLocaleDateString("ar-EG")}</div>
+                          ${o.gateway_tx_id ? `<div style="font-size:0.72rem; font-family:var(--font-latin); color:var(--ink-secondary);">${esc(o.gateway_tx_id)}</div>` : ""}
+                        </td>
+                        <td>
+                          <div style="font-weight:700;">${esc(o.customer_name)}</div>
+                          <div style="font-size:0.76rem; color:var(--ink-muted);" dir="ltr">${esc(o.phone)}</div>
+                          <div style="font-size:0.76rem; color:var(--ink-muted);">${esc(o.governorate)} — ${esc(o.shipping_method)}</div>
+                          ${o.address ? `<div style="font-size:0.76rem; max-width:260px;">${esc(o.address)}</div>` : ""}
+                          <div style="font-size:0.8rem; font-weight:700; margin-top:0.3rem;">${(o.items || []).map((i) => `${Number(i.qty)} × ${esc(i.title || i.name)} (${esc(i.color)} / ${esc(i.size)})`).join("<br>")}</div>
+                        </td>
+                        <td><strong>${fmtEGP(o.total)}</strong><div style="font-size:0.73rem; color:var(--ink-muted);">${esc(o.payment_method)}</div></td>
+                        <td>
+                          ${payBadge(o)}
+                          ${pd.transferSender || pd.transferRef ? `<div style="font-size:0.78rem; margin-top:0.25rem;">${pd.transferSender ? `محوّل من: <bdi>${esc(pd.transferSender)}</bdi>` : ""}${pd.transferSender && pd.transferRef && pd.transferRef !== pd.transferSender ? " • " : ""}${pd.transferRef && pd.transferRef !== pd.transferSender ? `مرجع: <bdi>${esc(pd.transferRef)}</bdi>` : ""}</div>` : ""}
+                          ${renderReceiptCheckBox(o)}
+                          ${pd.receiptPath ? `<div style="margin-top:0.35rem;"><button type="button" class="btn btn-outline btn-sm" data-view-receipt="${esc(pd.receiptPath)}" data-rec-ord="${esc(o.id)}">👁 عرض الإيصال</button></div>` : ""}
+                          ${
+                            o.payment_status === "pending_verification"
+                              ? `
+                            <div style="display:flex; gap:0.3rem; flex-wrap:wrap; margin-top:0.35rem;">
+                              <button type="button" class="btn btn-emerald btn-sm" data-approve-ord="${esc(o.id)}">✓ تأكيد المبلغ</button>
+                              <button type="button" class="btn btn-danger btn-sm" data-reject-ord="${esc(o.id)}">رفض</button>
+                            </div>
+                          `
+                              : ""
+                          }
+                        </td>
+                        <td>
+                          <div style="display:grid; gap:0.38rem; min-width:155px;">
+                            <select class="field-select" style="min-height:34px; font-size:0.8rem;" data-ord-status="${esc(o.id)}">
+                              ${SHIP_STAGES.map((sv) => `<option value="${sv}" ${o.status === sv ? "selected" : ""}>${sv}</option>`).join("")}
+                            </select>
+                            ${next ? `<button type="button" class="btn btn-gold btn-sm" style="padding:0.32rem 0.6rem; font-size:0.74rem;" data-quick-ship="${esc(o.id)}" data-next-status="${esc(next.to)}">${esc(next.label)}</button>` : ""}
+                          </div>
+                        </td>
+                        <td>
+                          <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+                            ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="btn btn-emerald btn-sm" title="إبلاغ العميلة بحالة الشحن على واتساب">💬</a>` : ""}
+                            <button type="button" class="btn btn-outline btn-sm" data-inv-ord="${esc(o.id)}" title="طباعة فاتورة">🖨️</button>
+                            <button type="button" class="btn btn-danger btn-sm" data-del-ord="${esc(o.id)}">حذف</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                      })
+                      .join("") ||
+                    `<tr><td colspan="6" style="text-align:center; color:var(--ink-muted);">لا توجد طلبات مطابقة.</td></tr>`
+                  }
+                </tbody>
+              </table></div>
+            </div>
+          </div>
+        `;
+        }
+
+        function renderSettingsTab() {
+          const s = st.settingsRow || {};
+          const pc = s.payment_config || {};
+          const soc = s.social || {};
+          const govFees =
+            pc.governorateFees && typeof pc.governorateFees === "object"
+              ? pc.governorateFees
+              : DEFAULT_GOV_FEES;
+          const webhookUrl = `${SUPABASE_URL}/functions/v1/payment-webhook?provider=${pc.onlineGatewayProvider === "kashier" ? "kashier" : "paymob"}`;
+          const redirectUrl = `${location.origin}/index.html#/payment-return`;
+
+          return `
+          <form id="settingsForm" style="display:grid; gap:1.4rem;">
+            <div class="panel-card">
+              <h2 style="font-size:1.1rem; margin-bottom:0.6rem;">حالة بوابة الدفع الأوتوماتيكية (Paymob / Kashier)</h2>
+              <div class="pay-status-banner" style="margin-bottom:1rem; ${st.gwStatus.gatewayConfigured ? "border-color:rgba(19,111,82,0.35); background:#e7f4ee;" : ""}">
+                <span class="status-dot ${st.gwStatus.gatewayConfigured ? "ok" : "warn"}"></span>
+                ${
+                  st.gwStatus.gatewayConfigured
+                    ? `<strong>بوابة الدفع الأوتوماتيكية مفعّلة ✓ (${esc(st.gwStatus.activeProvider)})</strong> — المدفوعات بالبطاقة والمحفظة تُحقّق عبر HMAC تلقائياً.`
+                    : `<strong>بوابة البطاقات البنكية الأوتوماتيكية غير مربوطة بعد.</strong> لتفعيل الدفع بالبطاقات والمحافظ وفوري وValU مع تأكيد تلقائي لحالة الدفع أضف مفاتيح <code>PAYMOB_SECRET_KEY / PAYMOB_PUBLIC_KEY / PAYMOB_HMAC_SECRET / PAYMOB_INTEGRATION_IDS</code> (أو Kashier) في <strong>Supabase Secrets</strong>.`
+                }
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label class="field-label">البوابة المفضلة</label>
+                  <select id="setProvider" class="field-select">
+                    <option value="paymob" ${pc.onlineGatewayProvider !== "kashier" ? "selected" : ""}>Paymob Egypt</option>
+                    <option value="kashier" ${pc.onlineGatewayProvider === "kashier" ? "selected" : ""}>Kashier Egypt</option>
+                  </select>
+                </div>
+                <div class="form-group"><label class="field-label">خصم تشجيعي للدفع المسبق (%)</label><input id="setOnlineDisc" type="number" min="0" max="30" class="field-input" value="${pc.onlineDiscountPercent ?? 0}" /></div>
+                <div class="form-group full"><label class="field-label">Webhook URL لإضافته في لوحة Paymob / Kashier</label>
+                  <div class="code-copy-box"><span>${esc(webhookUrl)}</span><button type="button" class="btn btn-gold btn-sm" data-copy="${esc(webhookUrl)}">نسخ</button></div>
+                </div>
+                <div class="form-group full"><label class="field-label">Redirect URL بعد انتهاء الدفع</label>
+                  <div class="code-copy-box"><span>${esc(redirectUrl)}</span><button type="button" class="btn btn-gold btn-sm" data-copy="${esc(redirectUrl)}">نسخ</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="font-size:1.1rem; margin-bottom:0.4rem;">📱 التحويل المباشر (فودافون كاش &amp; InstaPay)</h2>
+              <div class="pay-status-banner" style="margin-bottom:0.9rem; ${st.gwStatus.receiptAiEnabled ? "border-color:rgba(19,111,82,0.35); background:#e7f4ee;" : ""}">
+                ${
+                  st.gwStatus.receiptAiEnabled
+                    ? `<strong>✓ فحص الإيصالات بالذكاء الاصطناعي مفعّل (Gemini Vision)</strong> — يفحص إن الصورة إيصال تحويل فعلي ويطابق المبلغ والرقم المستلم + يمنع تكرار نفس الصورة (SHA-256). ويبقى تأكيد الاستلام النهائي بيدك.`
+                    : `<strong>🔎 الفحص الفوري المفعّل الآن للإيصالات:</strong> قراءة نص الصورة تلقائياً (OCR عربي/إنجليزي) للتأكد إنها صورة تحويل فودافون كاش أو InstaPay ومطابقة المبلغ والرقم + منع رفع الصور العشوائية أو المكررة (SHA-256) + تنبيه تكرار الرقم المرجعي. *(ويمكن إضافة <code>GEMINI_API_KEY</code> في Supabase Secrets لاحقاً لطبقة AI إضافية من السيرفر.)* <br><span style="color:var(--ink-secondary);">ملاحظة هامة: راجع إشعار محفظتك أو InstaPay دائماً قبل الضغط على «تأكيد المبلغ».</span>`
+                }
+              </div>
+              ${pc.vodafoneCashNumber && !isValidEgMobile(pc.vodafoneCashNumber) ? `<div style="padding:0.7rem 0.9rem; margin-bottom:0.85rem; border-radius:10px; background:#fdeaea; border:1px solid rgba(166,50,50,0.4); color:var(--danger); font-size:0.84rem; font-weight:700;">⚠ تنبيه: رقم فودافون كاش المحفوظ حالياً (${esc(pc.vodafoneCashNumber)}) غير صحيح (${String(pc.vodafoneCashNumber).replace(/[^\d]/g, "").length} رقم) — الرقم المصري الصحيح 11 رقم يبدأ بـ 010 / 011 / 012 / 015.</div>` : ""}
+              <p style="font-size:0.84rem; color:var(--ink-secondary); margin-bottom:1rem;">أدخل رقمك أو حسابك لتظهر هذه الوسائل للعميلات. العميلة ترفع صورة الإيصال، وتظهر لك نتيجة الفحص والصورة في تبويب الطلبات لتؤكدها بعد استلام المبلغ.</p>
+              <div class="form-grid">
+                <div class="form-group"><label class="field-label">رقم فودافون كاش</label><input id="setVf" class="field-input" dir="ltr" value="${isRealPhone(pc.vodafoneCashNumber) ? esc(pc.vodafoneCashNumber) : ""}" placeholder="010XXXXXXXX" /></div>
+                <div class="form-group"><label class="field-label">عنوان InstaPay (IPA)</label><input id="setInsta" class="field-input" dir="ltr" value="${isRealHandle(pc.instapayHandle) ? esc(pc.instapayHandle) : ""}" placeholder="yourname@instapay" /></div>
+                <div class="form-group full"><label class="field-label">اسم المستفيد الظاهر للعميلات</label><input id="setInstaName" class="field-input" value="${esc(pc.instapayName || "NAYVEL")}" /></div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.85rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="setManualEn" ${pc.manualTransferEnabled === true ? "checked" : ""} />
+                <span>تفعيل التحويل المباشر (فودافون كاش / InstaPay) في المتجر</span>
+              </label>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="font-size:1.1rem; margin-bottom:1rem;">🚚 الدفع عند الاستلام والشحن</h2>
+              <div class="form-grid">
+                <div class="form-group"><label class="field-label">رسوم الدفع عند الاستلام كاش (ج.م)</label><input id="setCodFee" type="number" min="0" class="field-input" value="${pc.codFee ?? 35}" /></div>
+                <div class="form-group"><label class="field-label">رسوم البطاقة مع المندوب POS (ج.م)</label><input id="setCardCodFee" type="number" min="0" class="field-input" value="${pc.cardCodFee ?? 35}" /></div>
+                <div class="form-group"><label class="field-label">حد الشحن المجاني (ج.م)</label><input id="setFreeShip" type="number" min="0" class="field-input" value="${pc.freeShippingThreshold ?? 1500}" /></div>
+                <div class="form-group"><label class="field-label">رسوم التوصيل السريع VIP (ج.م)</label><input id="setExpressFee" type="number" min="0" class="field-input" value="${pc.expressShippingFee ?? 45}" /></div>
+              </div>
+              <div style="display:flex; gap:1.1rem; flex-wrap:wrap; margin:1rem 0; font-size:0.86rem; font-weight:700;">
+                <label style="display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" id="setCodEn" ${pc.codEnabled !== false ? "checked" : ""} /> تفعيل كاش عند الاستلام</label>
+                <label style="display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" id="setCardCodEn" ${pc.cardOnDeliveryEnabled === true ? "checked" : ""} /> تفعيل بطاقة مع المندوب</label>
+                <label style="display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" id="setExpressEn" ${pc.expressShippingEnabled === true ? "checked" : ""} /> تفعيل الشحن السريع VIP</label>
+                <label style="display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" id="setPickupEn" ${pc.pickupEnabled === true ? "checked" : ""} /> تفعيل الاستلام من المعرض</label>
+                <label style="display:flex; gap:0.4rem; align-items:center;"><input type="checkbox" id="setOnlineGwEn" ${pc.onlineGatewayEnabled !== false ? "checked" : ""} /> إظهار البوابة الأوتوماتيكية عند تفعيلها</label>
+              </div>
+              <div class="form-grid" id="govFeesGrid">
+                ${Object.entries(govFees)
+                  .map(
+                    ([gov, fee]) => `
+                  <div class="form-group"><label class="field-label">شحن ${esc(gov)}</label><input type="number" min="0" class="field-input gov-fee-input" data-gov-name="${esc(gov)}" value="${Number(fee || 0)}" /></div>
+                `,
+                  )
+                  .join("")}
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <h2 style="font-size:1.1rem; margin-bottom:1rem;">🎨 الهوية والتواصل والشريط الإعلاني</h2>
+              <div class="form-grid">
+                <div class="form-group full"><label class="field-label">نص الشريط الإعلاني أعلى المتجر</label><input id="setAnnounce" class="field-input" value="${esc(pc.announcement || "شحن مجاني للطلبات فوق 1,500 ج.م • معاينة قبل الدفع • استبدال خلال 14 يوماً")}" /></div>
+                <div class="form-group"><label class="field-label">رقم واتساب (بدون +)</label><input id="setWaNum" class="field-input" dir="ltr" value="${isRealPhone(soc.whatsappNumber) ? esc(soc.whatsappNumber) : ""}" placeholder="2010XXXXXXXX" /></div>
+                <div class="form-group"><label class="field-label">رقم الهاتف للعرض</label><input id="setWaDisp" class="field-input" dir="ltr" value="${isRealPhone(soc.whatsappNumber) ? esc(soc.whatsappDisplay || "") : ""}" placeholder="+20 10X XXX XXXX" /></div>
+                <div class="form-group"><label class="field-label">رابط إنستجرام</label><input id="setIg" class="field-input" dir="ltr" value="${esc(soc.instagramUrl || "")}" /></div>
+                <div class="form-group"><label class="field-label">رابط فيسبوك</label><input id="setFb" class="field-input" dir="ltr" value="${esc(soc.facebookUrl || "")}" /></div>
+                <div class="form-group full"><label class="field-label">العنوان</label><input id="setAddr" class="field-input" value="${esc(soc.address || "")}" /></div>
+              </div>
+              <label style="display:flex; align-items:center; gap:0.5rem; margin-top:0.85rem; font-weight:700; cursor:pointer;">
+                <input type="checkbox" id="setMenSoon" ${s.show_men_coming_soon !== false ? "checked" : ""} />
+                <span>إظهار شارة "قريباً" على قسم الكاجوال الرجالي</span>
+              </label>
+              <button type="submit" class="btn btn-gold btn-sheen" style="margin-top:1.2rem;">💾 حفظ جميع الإعدادات مباشرة في قاعدة البيانات</button>
+            </div>
+          </form>
+        `;
+        }
+
+        function renderMessagesTab() {
+          return `
+          <div class="panel-card">
+            <h2 style="font-size:1.1rem; margin-bottom:1rem;">رسائل واستفسارات العميلات (${st.messages.length})</h2>
+            <div class="admin-table-wrap"><table class="admin-table">
+              <thead><tr><th>العميلة</th><th>الموضوع</th><th>الرسالة</th><th>التاريخ</th><th>حذف</th></tr></thead>
+              <tbody>
+                ${
+                  st.messages
+                    .map(
+                      (m) => `
+                  <tr>
+                    <td><strong>${esc(m.name)}</strong><div style="font-size:0.75rem; color:var(--ink-muted);" dir="ltr">${esc(m.phone)}</div></td>
+                    <td>${esc(m.topic)}</td>
+                    <td style="max-width:340px;">${esc(m.message)}</td>
+                    <td style="font-size:0.76rem; color:var(--ink-muted);">${new Date(m.created_at).toLocaleDateString("ar-EG")}</td>
+                    <td><button type="button" class="btn btn-danger btn-sm" data-del-msg="${esc(m.id)}">حذف</button></td>
+                  </tr>
+                `,
+                    )
+                    .join("") ||
+                  `<tr><td colspan="5" style="text-align:center; color:var(--ink-muted);">لا توجد رسائل بعد.</td></tr>`
+                }
+              </tbody>
+            </table></div>
+          </div>
+        `;
+        }
+
+        function renderOverviewTab() {
+          const paidRev = st.orders
+            .filter((o) => o.payment_status === "paid")
+            .reduce((s, o) => s + Number(o.total || 0), 0);
+          const pendingVerifyCount = st.orders.filter(
+            (o) => o.payment_status === "pending_verification",
+          ).length;
+          const codRev = st.orders
+            .filter((o) => o.payment_status === "cod_due")
+            .reduce((s, o) => s + Number(o.total || 0), 0);
+          const newCount = st.orders.filter((o) => o.status === "جديد").length;
+          return `
+          <div style="display:grid; gap:1.1rem;">
+            <div class="kpi-grid" style="margin-bottom:0;">
+              <div class="kpi-card"><div class="kpi-label">طلبات جديدة</div><div class="kpi-val" style="color:var(--terracotta);">${newCount}</div></div>
+              <div class="kpi-card"><div class="kpi-label">إيرادات مؤكّدة (مدفوع ✓)</div><div class="kpi-val" style="color:var(--emerald);">${fmtEGP(paidRev)}</div></div>
+              <div class="kpi-card"><div class="kpi-label">تحويلات بانتظار المراجعة</div><div class="kpi-val" style="color:var(--gold-deep);">${pendingVerifyCount}</div></div>
+              <div class="kpi-card"><div class="kpi-label">طلبات عند الاستلام</div><div class="kpi-val">${fmtEGP(codRev)}</div></div>
+              <div class="kpi-card"><div class="kpi-label">الموديلات النشطة</div><div class="kpi-val">${st.products.length}</div></div>
+              <div class="kpi-card"><div class="kpi-label">الرسائل</div><div class="kpi-val">${st.messages.length}</div></div>
+            </div>
+            <div class="panel-card" style="display:grid; gap:0.75rem;">
+              <h2 style="font-size:1.1rem;">إزاي تعرف إن فيه طلب جديد وتديره في 3 خطوات؟</h2>
+              <ol style="padding-right:1.25rem; display:grid; gap:0.5rem; font-size:0.9rem; line-height:1.8; color:var(--ink-secondary);">
+                <li><strong>خلّي الصفحة دي مفتوحة وفعّل الإشعارات:</strong> أول ما أي عميلة تعمل طلب، بيطلعلك <strong>صوت تنبيه + إشعار على الجهاز + علامة حمراء</strong> على تبويب الطلبات تلقائياً كل 20 ثانية بدون ما تعمل Refresh.</li>
+                <li><strong>أول ما العميلة تطلب بتشوف تفاصيلها كلها:</strong> ادخل تبويب <strong>الطلبات</strong> وهتلاقي اسمها، رقم موبايلها، المحافظة، الموديلات، المقاس، اللون، الإجمالي، وطريقة الدفع (وإيصال التحويل لو دفعت بفودافون كاش أو InstaPay).</li>
+                <li><strong>غيّر حالة الشحنة بضغطة واحدة:</strong> اضغط <code>ابدأ التجهيز</code> ← <code>الشحنة اتجهزت</code> ← <code>سلّمتها للمندوب</code> ← <code>تم التسليم</code>، والعميلة بتشوف التحديث فوراً في صفحة «تتبعي طلبك» + تقدر تبعتلها رسالة واتساب جاهزة بضغطة زرار <code>💬</code>.</li>
+              </ol>
+            </div>
+          </div>
+        `;
+        }
+
+        function renderDashboard() {
+          const notifSupported = "Notification" in window;
+          const notifGranted =
+            notifSupported && Notification.permission === "granted";
+          document.getElementById("topbarActions").innerHTML = `
+          ${notifSupported && !notifGranted ? `<button type="button" class="btn btn-gold btn-sm" id="enableNotifBtn">🔔 تفعيل إشعارات الطلبات</button>` : `<span class="badge badge-emerald" style="font-size:0.72rem;">● مراقبة الطلبات مباشرة</span>`}
+          <button type="button" class="btn btn-outline btn-sm" id="toggleSoundBtn">${st.soundEnabled ? "🔊 الصوت مفعّل" : "🔇 الصوت صامت"}</button>
+          <span style="font-size:0.8rem; color:var(--ink-muted);" dir="ltr">${esc(st.user?.email || "")}</span>
+          <a href="index.html" target="_blank" rel="noopener" class="btn btn-outline btn-sm">👁 معاينة المتجر</a>
+          <button type="button" class="btn btn-primary btn-sm" id="logoutBtn">🔒 خروج</button>
+        `;
+          document
+            .getElementById("enableNotifBtn")
+            ?.addEventListener("click", async () => {
+              const perm = await Notification.requestPermission();
+              if (perm === "granted") {
+                playOrderChime();
+                toast(
+                  "تم تفعيل إشعارات الطلبات الجديدة على جهازك ✓",
+                  "success",
+                );
+                renderDashboard();
+              } else
+                toast(
+                  "لم يتم السماح بالإشعارات — سيظل التنبيه الصوتي وعنوان التبويب يعملان.",
+                  "info",
+                );
+            });
+          document
+            .getElementById("toggleSoundBtn")
+            ?.addEventListener("click", () => {
+              st.soundEnabled = !st.soundEnabled;
+              if (st.soundEnabled) playOrderChime();
+              renderDashboard();
+            });
+          document
+            .getElementById("logoutBtn")
+            .addEventListener("click", async () => {
+              stopLiveOrderMonitor();
+              await sb.auth.signOut();
+              st.user = null;
+              st.isAdmin = false;
+              renderAuth();
+            });
+
+          const body =
+            st.tab === "products"
+              ? renderProductsTab()
+              : st.tab === "orders"
+                ? renderOrdersTab()
+                : st.tab === "settings"
+                  ? renderSettingsTab()
+                  : st.tab === "messages"
+                    ? renderMessagesTab()
+                    : renderOverviewTab();
+
+          document.getElementById("ownerApp").innerHTML = `
+          <div class="admin-shell">
+            <aside class="admin-sidebar">
+              <div style="font-size:0.75rem; color:#e6c580; letter-spacing:0.14em; margin-bottom:0.9rem; font-family:var(--font-latin);">OWNER STUDIO</div>
+              <button type="button" class="admin-nav-btn ${st.tab === "overview" ? "is-active" : ""}" data-tab="overview">📊 الملخص ودليل العمل</button>
+              <button type="button" class="admin-nav-btn ${st.tab === "orders" ? "is-active" : ""}" data-tab="orders">🧾 الطلبات والشحن (${st.orders.length})${st.unseenOrders ? ` 🔴 ${st.unseenOrders}` : ""}</button>
+              <button type="button" class="admin-nav-btn ${st.tab === "products" ? "is-active" : ""}" data-tab="products">👗 الموديلات (${st.products.length})</button>
+              <button type="button" class="admin-nav-btn ${st.tab === "settings" ? "is-active" : ""}" data-tab="settings">💳 الدفع والشحن</button>
+              <button type="button" class="admin-nav-btn ${st.tab === "messages" ? "is-active" : ""}" data-tab="messages">✉️ الرسائل (${st.messages.length})</button>
+            </aside>
+            <div>${body}</div>
+          </div>
+        `;
+          bindDashboardEvents();
+        }
+
+        function renderEditorDynamic() {
+          const imgBox = document.getElementById("edImagesPreview");
+          const colBox = document.getElementById("edColorsList");
+          if (!imgBox || !colBox) return;
+          imgBox.innerHTML =
+            st.editorImages
+              .map(
+                (src, i) => `
+          <div style="position:relative; width:84px;">
+            <img src="${safeImg(src)}" style="width:84px; height:106px; object-fit:cover; object-position:top center; border-radius:10px; border:${i === 0 ? "2px solid var(--gold-deep)" : "1px solid var(--border)"};" alt="" />
+            ${i === 0 ? `<span style="position:absolute; bottom:4px; right:4px; background:#121110; color:#fff; font-size:0.62rem; padding:1px 5px; border-radius:4px;">رئيسية</span>` : ""}
+            <button type="button" data-rm-img="${i}" style="position:absolute; top:-6px; left:-6px; width:22px; height:22px; border-radius:50%; background:var(--danger); color:#fff; font-size:0.7rem;">✕</button>
+          </div>
+        `,
+              )
+              .join("") ||
+            `<span style="font-size:0.82rem; color:var(--ink-muted);">ارفع صورة واحدة على الأقل للموديل.</span>`;
+
+          colBox.innerHTML = st.editorColors
+            .map(
+              (c, ci) => `
+          <div style="background:#fff; padding:0.85rem; border-radius:10px; border:1px solid var(--border); display:grid; gap:0.65rem;">
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap; align-items:center;">
+              <input type="color" value="${esc(c.hex)}" data-col-field="hex" data-col-idx="${ci}" style="width:38px; height:38px; border:none; background:none; cursor:pointer;" />
+              <input type="text" class="field-input" style="flex:1; min-width:130px; min-height:38px;" value="${esc(c.name)}" placeholder="اسم اللون" data-col-field="name" data-col-idx="${ci}" />
+              <select class="field-select" style="width:130px; min-height:38px;" data-col-field="imgIndex" data-col-idx="${ci}">
+                ${(st.editorImages.length ? st.editorImages : [""]).map((_, ii) => `<option value="${ii}" ${Number(c.imgIndex) === ii ? "selected" : ""}>صورة #${ii + 1}</option>`).join("")}
+              </select>
+              ${st.editorColors.length > 1 ? `<button type="button" class="btn btn-danger btn-sm" data-rm-col="${ci}">حذف</button>` : ""}
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:0.45rem;">
+              ${["S", "M", "L", "XL", "XXL"]
+                .map(
+                  (sz) => `
+                <label style="font-size:0.74rem; text-align:center;">
+                  <span style="display:block; font-family:var(--font-latin); font-weight:700; margin-bottom:2px;">${sz}</span>
+                  <input type="number" min="0" class="field-input" style="min-height:32px; padding:0.2rem; text-align:center;" value="${Number(c.stock?.[sz] || 0)}" data-col-stock="${sz}" data-col-idx="${ci}" />
+                </label>
+              `,
+                )
+                .join("")}
+            </div>
+          </div>
+        `,
+            )
+            .join("");
+        }
+
+        function bindDashboardEvents() {
+          document.querySelectorAll("[data-tab]").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              st.tab = btn.dataset.tab;
+              if (st.tab === "orders") {
+                st.unseenOrders = 0;
+                document.title = BASE_TITLE;
+              }
+              renderDashboard();
+            }),
+          );
+          document
+            .querySelectorAll("[data-copy]")
+            .forEach((btn) =>
+              btn.addEventListener("click", () => copyText(btn.dataset.copy)),
+            );
+          document.querySelectorAll("[data-ord-filter]").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              st.orderFilter = btn.dataset.ordFilter;
+              renderDashboard();
+            }),
+          );
+
+          if (st.tab === "products") {
+            renderEditorDynamic();
+            document
+              .getElementById("cancelEditBtn")
+              ?.addEventListener("click", () => {
+                initEditor(null);
+                renderDashboard();
+              });
+            document
+              .getElementById("addColorBtn")
+              ?.addEventListener("click", () => {
+                st.editorColors.push({
+                  name: "لون جديد",
+                  hex: "#A58E74",
+                  imgIndex: 0,
+                  stock: { S: 3, M: 5, L: 4, XL: 2, XXL: 1 },
+                });
+                renderEditorDynamic();
+              });
+            document
+              .getElementById("edImageUpload")
+              ?.addEventListener("change", async (e) => {
+                const files = Array.from(e.target.files || []);
+                const hint = document.getElementById("edUploadHint");
+                hint.textContent =
+                  "⏳ جاري ضغط الصور ورفعها إلى Supabase Storage...";
+                for (const f of files) {
+                  try {
+                    const blob = await resizeImageToBlob(f, 1200, 0.84);
+                    const path = `prod-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+                    const { error: upErr } = await sb.storage
+                      .from("product-images")
+                      .upload(path, blob, {
+                        contentType: "image/jpeg",
+                        upsert: false,
+                      });
+                    if (upErr) throw upErr;
+                    const { data: pub } = sb.storage
+                      .from("product-images")
+                      .getPublicUrl(path);
+                    st.editorImages.push(pub.publicUrl);
+                    renderEditorDynamic();
+                  } catch (err) {
+                    toast("تعذر رفع الصورة: " + (err.message || ""), "error");
+                  }
+                }
+                hint.textContent = "✓ اكتمل رفع الصور.";
+                e.target.value = "";
+              });
+            const pf = document.getElementById("productForm");
+            pf?.addEventListener("input", (e) => {
+              const idx = e.target.dataset.colIdx;
+              if (idx === undefined) return;
+              const ci = Number(idx);
+              if (e.target.dataset.colField)
+                st.editorColors[ci][e.target.dataset.colField] =
+                  e.target.dataset.colField === "imgIndex"
+                    ? Number(e.target.value)
+                    : e.target.value;
+              else if (e.target.dataset.colStock)
+                st.editorColors[ci].stock[e.target.dataset.colStock] = Math.max(
+                  0,
+                  Number(e.target.value || 0),
+                );
+            });
+            pf?.addEventListener("click", (e) => {
+              const rmI = e.target.closest("[data-rm-img]");
+              if (rmI) {
+                st.editorImages.splice(Number(rmI.dataset.rmImg), 1);
+                renderEditorDynamic();
+              }
+              const rmC = e.target.closest("[data-rm-col]");
+              if (rmC) {
+                st.editorColors.splice(Number(rmC.dataset.rmCol), 1);
+                renderEditorDynamic();
+              }
+            });
+            pf?.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              if (!st.editorImages.length)
+                return toast("ارفع صورة واحدة على الأقل للموديل", "error");
+              const allowed_payment_methods = Array.from(
+                pf.querySelectorAll(".ed-pm-checkbox:checked"),
+              ).map((el) => el.value);
+              if (!allowed_payment_methods.length)
+                return toast(
+                  "اختر طريقة دفع واحدة على الأقل لهذا الموديل",
+                  "error",
+                );
+              const totalStock = st.editorColors.reduce(
+                (s, c) =>
+                  s +
+                  Object.values(c.stock || {}).reduce(
+                    (a, b) => a + Number(b || 0),
+                    0,
+                  ),
+                0,
+              );
+              const id = st.editingId || "nv-" + Date.now().toString(36);
+              const codOv = document
+                .getElementById("edCodOverride")
+                .value.trim();
+              const row = {
+                id,
+                sku: document.getElementById("edSku").value.trim(),
+                name: document.getElementById("edTitle").value.trim(),
+                department: document.getElementById("edDept").value,
+                category: document.getElementById("edCategory").value,
+                price: Number(document.getElementById("edPrice").value),
+                original_price: Number(
+                  document.getElementById("edOldPrice").value || 0,
+                ),
+                badge: document.getElementById("edBadge").value.trim(),
+                sort_order: Number(
+                  document.getElementById("edSort").value || 10,
+                ),
+                fit_score: Number(
+                  document.getElementById("edFitScore").value || 65,
+                ),
+                image_fit: document.getElementById("edImageFit").value,
+                extra_shipping_fee: Number(
+                  document.getElementById("edExtraShip").value || 0,
+                ),
+                cod_fee_override: codOv === "" ? null : Number(codOv),
+                allow_cod:
+                  allowed_payment_methods.includes("cod") ||
+                  allowed_payment_methods.includes("card_on_delivery"),
+                allowed_payment_methods,
+                fabric: document.getElementById("edFabric").value.trim(),
+                care: document.getElementById("edCare").value.trim(),
+                description: document.getElementById("edDesc").value.trim(),
+                stock: totalStock,
+                sizes: ["S", "M", "L", "XL", "XXL"],
+                colors: st.editorColors,
+                image: st.editorImages[0],
+                gallery: st.editorImages,
+                featured: true,
+              };
+              const { error } = st.editingId
+                ? await sb.from("products").update(row).eq("id", st.editingId)
+                : await sb.from("products").insert(row);
+              if (error)
+                return toast("خطأ في حفظ الموديل: " + error.message, "error");
+              toast("تم حفظ ونشر الموديل في المتجر بنجاح ✓", "success");
+              await loadAllAdminData();
+              initEditor(null);
+              renderDashboard();
+            });
+            document.querySelectorAll("[data-edit-prod]").forEach((btn) =>
+              btn.addEventListener("click", () => {
+                initEditor(btn.dataset.editProd);
+                renderDashboard();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }),
+            );
+            document.querySelectorAll("[data-del-prod]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                if (!confirm("متأكد من حذف هذا الموديل نهائياً من المتجر؟"))
+                  return;
+                const { error } = await sb
+                  .from("products")
+                  .delete()
+                  .eq("id", btn.dataset.delProd);
+                if (error)
+                  return toast("تعذر الحذف: " + error.message, "error");
+                toast("تم حذف الموديل نهائياً ✓", "success");
+                await loadAllAdminData();
+                renderDashboard();
+              }),
+            );
+          }
+
+          if (st.tab === "orders") {
+            document
+              .getElementById("exportOrdersBtn")
+              ?.addEventListener("click", () => {
+                const k = st.orderFilter;
+                const list = st.orders.filter(
+                  (o) =>
+                    k === "all" ||
+                    (k === "verify"
+                      ? o.payment_status === "pending_verification"
+                      : o.status === k || o.payment_status === k),
+                );
+                const cell = (v, rawPrefix = "") => {
+                  let t = String(v ?? "");
+                  if (/^[=+\-@\t\r]/.test(t)) t = "'" + t;
+                  return '"' + (rawPrefix + t).replace(/"/g, '""') + '"';
+                };
+                const rows = [
+                  [
+                    "رقم الطلب",
+                    "الاسم",
+                    "الموبايل",
+                    "المحافظة",
+                    "العنوان",
+                    "القطع",
+                    "وسيلة الدفع",
+                    "حالة الدفع",
+                    "المطلوب تحصيله",
+                    "حالة الشحن",
+                  ]
+                    .map((h) => cell(h))
+                    .join(","),
+                  ...list.map((o) => {
+                    const amountDue =
+                      o.payment_status === "paid" ||
+                      o.payment_status === "failed" ||
+                      o.status === "ملغي"
+                        ? 0
+                        : Number(o.total || 0);
+                    return [
+                      cell(o.id),
+                      cell(o.customer_name),
+                      cell(o.phone, "\t"),
+                      cell(o.governorate),
+                      cell(o.address),
+                      cell(
+                        (o.items || [])
+                          .map(
+                            (i) =>
+                              `${i.qty}× ${i.title || i.name} (${i.color}/${i.size})`,
+                          )
+                          .join(" + "),
+                      ),
+                      cell(o.payment_method),
+                      cell(o.payment_status),
+                      cell(amountDue),
+                      cell(o.status),
+                    ].join(",");
+                  }),
+                ];
+                const url = URL.createObjectURL(
+                  new Blob(["\ufeff" + rows.join("\r\n")], {
+                    type: "text/csv;charset=utf-8",
+                  }),
+                );
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "nayvel-orders.csv";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+              });
+            document.querySelectorAll("[data-view-receipt]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                const { data, error } = await sb.storage
+                  .from("payment-receipts")
+                  .createSignedUrl(btn.dataset.viewReceipt, 300);
+                if (error || !data?.signedUrl)
+                  return toast("تعذر فتح صورة الإيصال", "error");
+                openModal(
+                  `<h2 style="margin-bottom:0.8rem;">إيصال تحويل طلب ${esc(btn.dataset.recOrd)}</h2><img src="${data.signedUrl}" style="width:100%; max-height:70vh; object-fit:contain; border-radius:12px; background:var(--bg-silk);" alt="إيصال" />`,
+                );
+              }),
+            );
+            document.querySelectorAll("[data-approve-ord]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                const oid = btn.dataset.approveOrd;
+                const o = st.orders.find((x) => x.id === oid);
+                const pd = {
+                  ...(o?.payment_details || {}),
+                  paymentStatus: "تم تأكيد استلام التحويل ✓ (من الإدارة)",
+                };
+                const { error } = await sb
+                  .from("orders")
+                  .update({
+                    payment_status: "paid",
+                    status: "قيد التجهيز",
+                    payment_details: pd,
+                  })
+                  .eq("id", oid);
+                if (error) return toast("خطأ: " + error.message, "error");
+                toast("تم تأكيد الدفع ونقل الطلب لقيد التجهيز ✓", "success");
+                await loadAllAdminData();
+                renderDashboard();
+              }),
+            );
+            document.querySelectorAll("[data-reject-ord]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                const oid = btn.dataset.rejectOrd;
+                const o = st.orders.find((x) => x.id === oid);
+                const pd = {
+                  ...(o?.payment_details || {}),
+                  paymentStatus: "تم رفض الإيصال / لم يصل المبلغ",
+                };
+                const { error } = await sb
+                  .from("orders")
+                  .update({ payment_status: "failed", payment_details: pd })
+                  .eq("id", oid);
+                if (error) return toast("خطأ: " + error.message, "error");
+                toast("تم تحديث حالة الطلب إلى مرفوض", "info");
+                await loadAllAdminData();
+                renderDashboard();
+              }),
+            );
+            const updateOrderShipStatus = async (oid, nextStatus) => {
+              const { error } = await sb
+                .from("orders")
+                .update({ status: nextStatus })
+                .eq("id", oid);
+              if (error)
+                return toast("خطأ في تحديث الحالة: " + error.message, "error");
+              toast(
+                `تم تحديث الطلب ${oid} إلى «${nextStatus}» — ظهر للعميلة فوراً ✓`,
+                "success",
+              );
+              await loadAllAdminData();
+              renderDashboard();
+            };
+            document
+              .querySelectorAll("[data-ord-status]")
+              .forEach((sel) =>
+                sel.addEventListener("change", () =>
+                  updateOrderShipStatus(sel.dataset.ordStatus, sel.value),
+                ),
+              );
+            document
+              .querySelectorAll("[data-quick-ship]")
+              .forEach((btn) =>
+                btn.addEventListener("click", () =>
+                  updateOrderShipStatus(
+                    btn.dataset.quickShip,
+                    btn.dataset.nextStatus,
+                  ),
+                ),
+              );
+            document.querySelectorAll("[data-del-ord]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                if (!confirm("حذف هذا الطلب نهائياً؟")) return;
+                const { error } = await sb
+                  .from("orders")
+                  .delete()
+                  .eq("id", btn.dataset.delOrd);
+                if (error) return toast("خطأ: " + error.message, "error");
+                toast("تم حذف الطلب ✓", "success");
+                await loadAllAdminData();
+                renderDashboard();
+              }),
+            );
+            document.querySelectorAll("[data-inv-ord]").forEach((btn) =>
+              btn.addEventListener("click", () => {
+                const o = st.orders.find((x) => x.id === btn.dataset.invOrd);
+                if (!o) return;
+                openModal(`<div style="padding:0.4rem;">
+              <h2 style="font-family:var(--font-editorial-latin); font-size:1.9rem;">NAYVEL — ${esc(o.id)}</h2>
+              <p style="font-size:0.86rem; margin:0.4rem 0 1rem;">${esc(o.customer_name)} • ${esc(o.phone)} • ${esc(o.governorate)} — ${esc(o.address)}</p>
+              <table class="admin-table"><thead><tr><th>الموديل</th><th>التفاصيل</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
+              <tbody>${(o.items || []).map((i) => `<tr><td>${esc(i.title || i.name)}</td><td>${esc(i.color)} / ${esc(i.size)}</td><td>${i.qty}</td><td>${fmtEGP(i.price * i.qty)}</td></tr>`).join("")}</tbody></table>
+              <div style="margin:1rem 0; font-size:1.1rem; font-weight:800;">الإجمالي: ${fmtEGP(o.total)}</div>
+              <button type="button" class="btn btn-primary btn-sm" id="printInvBtn">🖨️ طباعة</button>
+            </div>`);
+                document
+                  .getElementById("printInvBtn")
+                  .addEventListener("click", () => window.print());
+              }),
+            );
+          }
+
+          if (st.tab === "settings") {
+            document
+              .getElementById("settingsForm")
+              ?.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                const vf = document
+                  .getElementById("setVf")
+                  .value.trim()
+                  .replace(/[^\d]/g, "");
+                const insta = document.getElementById("setInsta").value.trim();
+                const manualEn = document.getElementById("setManualEn").checked;
+                if (vf && !isValidEgMobile(vf)) {
+                  return toast(
+                    "رقم فودافون كاش يجب أن يكون 11 رقم مصري صحيح يبدأ بـ 010 أو 011 أو 012 أو 015",
+                    "error",
+                  );
+                }
+                if (manualEn && !isValidEgMobile(vf) && !isRealHandle(insta)) {
+                  return toast(
+                    "أدخل رقم فودافون كاش صحيح (11 رقم) أو عنوان InstaPay صحيح قبل التفعيل",
+                    "error",
+                  );
+                }
+                const governorateFees = {};
+                document.querySelectorAll(".gov-fee-input").forEach((inp) => {
+                  governorateFees[inp.dataset.govName] = Math.max(
+                    0,
+                    Number(inp.value || 0),
+                  );
+                });
+                const prevPc = { ...(st.settingsRow?.payment_config || {}) };
+                delete prevPc.posOnDelivery;
+                delete prevPc.expressOptIn;
+                delete prevPc.showroomPickup;
+                const payment_config = {
+                  ...prevPc,
+                  onlineGatewayProvider:
+                    document.getElementById("setProvider").value,
+                  onlineGatewayEnabled:
+                    document.getElementById("setOnlineGwEn").checked,
+                  onlineDiscountPercent: Number(
+                    document.getElementById("setOnlineDisc").value || 0,
+                  ),
+                  manualTransferEnabled: manualEn,
+                  vodafoneCashNumber: vf,
+                  instapayHandle: insta,
+                  instapayName:
+                    document.getElementById("setInstaName").value.trim() ||
+                    "NAYVEL",
+                  codEnabled: document.getElementById("setCodEn").checked,
+                  codFee: Number(
+                    document.getElementById("setCodFee").value || 0,
+                  ),
+                  cardOnDeliveryEnabled:
+                    document.getElementById("setCardCodEn").checked,
+                  cardCodFee: Number(
+                    document.getElementById("setCardCodFee").value || 0,
+                  ),
+                  freeShippingThreshold: Number(
+                    document.getElementById("setFreeShip").value || 0,
+                  ),
+                  expressShippingEnabled:
+                    document.getElementById("setExpressEn").checked,
+                  expressShippingFee: Number(
+                    document.getElementById("setExpressFee").value || 0,
+                  ),
+                  pickupEnabled: document.getElementById("setPickupEn").checked,
+                  announcement: document
+                    .getElementById("setAnnounce")
+                    .value.trim(),
+                  governorateFees,
+                };
+                const waNum = document.getElementById("setWaNum").value.trim();
+                const social = {
+                  ...(st.settingsRow?.social || {}),
+                  whatsappNumber: waNum,
+                  whatsappDisplay: document
+                    .getElementById("setWaDisp")
+                    .value.trim(),
+                  instagramUrl: document.getElementById("setIg").value.trim(),
+                  facebookUrl: document.getElementById("setFb").value.trim(),
+                  address: document.getElementById("setAddr").value.trim(),
+                };
+                const { error } = await sb
+                  .from("store_settings")
+                  .update({
+                    payment_config,
+                    social,
+                    show_men_coming_soon:
+                      document.getElementById("setMenSoon").checked,
+                    updated_at: new Date().toISOString(),
+                  })
+                  .eq("id", 1);
+                if (error)
+                  return toast(
+                    "خطأ في حفظ الإعدادات: " + error.message,
+                    "error",
+                  );
+                toast("تم حفظ الإعدادات وتحديث المتجر فوراً ✓", "success");
+                await loadAllAdminData();
+                renderDashboard();
+              });
+          }
+
+          if (st.tab === "messages") {
+            document.querySelectorAll("[data-del-msg]").forEach((btn) =>
+              btn.addEventListener("click", async () => {
+                const { error } = await sb
+                  .from("contact_messages")
+                  .delete()
+                  .eq("id", btn.dataset.delMsg);
+                if (error) return toast("خطأ: " + error.message, "error");
+                toast("تم حذف الرسالة ✓", "success");
+                await loadAllAdminData();
+                renderDashboard();
+              }),
+            );
+          }
+        }
+
+        boot();
+      })();
+    </script>
+  </body>
+</html>
